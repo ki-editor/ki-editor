@@ -3,9 +3,12 @@ name = "ki"
 version = "0.1.0"
 edition = "2021"
 build = "build.rs"
-rust-version = "1.83"
+rust-version = "1.89" # Oldest toolchain used to build (flake.nix / CI)
 
 [workspace]
+# MSRV-aware resolution: when Cargo.lock is not used (e.g. `cargo install`
+# without `--locked`), prefer dependency versions compatible with `rust-version`.
+resolver = "3"
 members = [
   'event',
   'my_proc_macros',
