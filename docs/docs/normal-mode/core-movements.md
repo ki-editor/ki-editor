@@ -87,7 +87,7 @@ By default, First/Last moves to the first/last selection of the current selectio
 | Quickfix         | First/Last item of the whole quickfix list |
 | Char             | First/Last char in the current subword     |
 | Subword          | First/Last subword in the current word     |
-| Word             | Previous/Next symbolic words               |
+| Word             | First/Last word of the current line        |
 | Line & Full Line | First/Last line of the current file        |
 
 ### `Jump`

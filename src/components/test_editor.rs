@@ -5114,8 +5114,7 @@ fn undo_redo_multicursor() -> anyhow::Result<()> {
             Editor(FineUndo),
             Editor(FineRedo),
             Editor(EnterNormalMode),
-            Expect(CurrentSelectedTexts(&["x", "x"])),
-            Editor(SetSelectionMode(IfCurrentNotFound::LookBackward, Word)),
+            // Exiting insert mode restores the Word selection of every cursor
             Expect(CurrentSelectedTexts(&["foox", "barx"])),
         ])
     })
@@ -7368,4 +7367,71 @@ fn remembered_scroll_offset_is_forgotten_after_unrelated_resize() -> anyhow::Res
         },
         CurrentScrollOffset(12),
     )
+}
+
+#[test]
+fn enter_normal_mode_restores_selection_unit() -> anyhow::Result<()> {
+    let run_test = |selection_mode: SelectionMode,
+                    expected_content: &'static str,
+                    expected_selection: &'static [&'static str]| {
+        execute_test(|s| {
+            Box::new([
+                App(OpenFile {
+                    path: s.main_rs(),
+                    owner: BufferOwner::User,
+                    focus: true,
+                }),
+                Editor(SetContent("  fooBar spam\nhello world".to_string())),
+                Editor(SetSelectionMode(
+                    IfCurrentNotFound::LookForward,
+                    selection_mode.clone(),
+                )),
+                Editor(EnterInsertMode(Direction::End)),
+                App(HandleKeyEvents(keys!("x").to_vec())),
+                Editor(EnterNormalMode),
+                Expect(CurrentComponentContent(expected_content)),
+                Expect(CurrentSelectedTexts(expected_selection)),
+            ])
+        })
+    };
+    run_test(Subword, "  fooxBar spam\nhello world", &["foox"])?;
+    run_test(Word, "  fooBarx spam\nhello world", &["fooBarx"])?;
+    // BigWord initially selects the leading whitespace, so `x` is inserted before `fooBar`
+    run_test(BigWord, "  xfooBar spam\nhello world", &["xfooBar"])?;
+    run_test(Line, "  fooBar spamx\nhello world", &["fooBar spamx"])?;
+    run_test(LineFull, "  fooBar spam\nxhello world", &["xhello world"])?;
+
+    // Other selection modes select only the character before the cursor
+    run_test(Character, " x fooBar spam\nhello world", &["x"])?;
+    run_test(
+        SelectionMode::Find {
+            search: Search {
+                mode: LocalSearchConfigMode::default(),
+                search: "foob".to_string(),
+            },
+        },
+        "  fooBxar spam\nhello world",
+        &["x"],
+    )?;
+    Ok(())
+}
+
+#[test]
+fn enter_normal_mode_does_not_restore_selection_unit_away_from_cursor() -> anyhow::Result<()> {
+    execute_test(|s| {
+        Box::new([
+            App(OpenFile {
+                path: s.main_rs(),
+                owner: BufferOwner::User,
+                focus: true,
+            }),
+            Editor(SetContent("fooBar".to_string())),
+            Editor(SetSelectionMode(IfCurrentNotFound::LookForward, Word)),
+            Editor(EnterInsertMode(Direction::End)),
+            App(HandleKeyEvents(keys!("enter space space").to_vec())),
+            Editor(EnterNormalMode),
+            Expect(CurrentComponentContent("fooBar\n  ")),
+            Expect(CurrentSelectedTexts(&[" "])),
+        ])
+    })
 }

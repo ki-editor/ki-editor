@@ -54,6 +54,24 @@ impl PositionBasedSelectionMode for Word {
         get_current_word_by_cursor(false, buffer, cursor_char_index, if_current_not_found)
     }
 
+    /// First word of the current line (similar to Character mode),
+    /// instead of the first word of the buffer.
+    fn first(
+        &self,
+        params: &super::SelectionModeParams,
+    ) -> anyhow::Result<Option<crate::selection::Selection>> {
+        word_of_current_line(self, params, IfCurrentNotFound::LookForward)
+    }
+
+    /// Last word of the current line (similar to Character mode),
+    /// instead of the last word of the buffer.
+    fn last(
+        &self,
+        params: &super::SelectionModeParams,
+    ) -> anyhow::Result<Option<crate::selection::Selection>> {
+        word_of_current_line(self, params, IfCurrentNotFound::LookBackward)
+    }
+
     fn process_paste_gap(
         &self,
         _: &super::SelectionModeParams,
@@ -63,6 +81,33 @@ impl PositionBasedSelectionMode for Word {
     ) -> String {
         process_paste_gap(prev_gap, next_gap)
     }
+}
+
+/// Returns the first (`LookForward`) or last (`LookBackward`) word of the line
+/// where the cursor is, or `None` if that line has no word.
+fn word_of_current_line(
+    word: &Word,
+    params: &super::SelectionModeParams,
+    if_current_not_found: IfCurrentNotFound,
+) -> anyhow::Result<Option<crate::selection::Selection>> {
+    let buffer = params.buffer;
+    let cursor = params
+        .current_selection
+        .to_char_index(params.cursor_direction);
+    let line_range = buffer.line_to_char_range(buffer.char_to_line(cursor)?)?;
+    let search_from = match if_current_not_found {
+        IfCurrentNotFound::LookForward => line_range.start,
+        IfCurrentNotFound::LookBackward => line_range.end - 1,
+    };
+    word.get_current_meaningful_selection_by_cursor(buffer, search_from, if_current_not_found)?
+        .map(|byte_range| byte_range.to_selection(buffer, params.current_selection))
+        .transpose()
+        .map(|selection| {
+            selection.filter(|selection| {
+                let range = selection.range();
+                line_range.start <= range.start && range.end <= line_range.end
+            })
+        })
 }
 
 pub fn process_paste_gap(prev_gap: Option<String>, next_gap: Option<String>) -> String {
@@ -165,6 +210,7 @@ fn get_current_word_by_cursor(
 #[cfg(test)]
 mod test_word {
     use crate::buffer::BufferOwner;
+    use crate::components::editor::Movement;
 
     use crate::keymap_override::jump::JumpLandingAction;
     use crate::selection::SelectionMode;
@@ -174,6 +220,31 @@ mod test_word {
     use super::*;
 
     use serial_test::serial;
+
+    #[test]
+    fn first_last_stay_on_current_line() -> anyhow::Result<()> {
+        execute_test(|s| {
+            Box::new([
+                App(OpenFile {
+                    path: s.main_rs(),
+                    owner: BufferOwner::User,
+                    focus: true,
+                }),
+                Editor(SetContent(
+                    "alpha beta\n  (gamma delta);\nepsilon".to_string(),
+                )),
+                Editor(MatchLiteral("delta".to_string())),
+                Editor(SetSelectionMode(
+                    IfCurrentNotFound::LookForward,
+                    SelectionMode::Word,
+                )),
+                Editor(MoveSelection(Movement::First)),
+                Expect(CurrentSelectedTexts(&["gamma"])),
+                Editor(MoveSelection(Movement::Last)),
+                Expect(CurrentSelectedTexts(&["delta"])),
+            ])
+        })
+    }
 
     #[test]
     fn current_no_skip_symbols() -> anyhow::Result<()> {

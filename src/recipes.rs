@@ -1833,7 +1833,7 @@ foo bar spam
                 file_extension: "md",
                 prepare_events: &[],
                 events: keys!("s l o ; k esc"),
-                expectations: Box::new([CurrentSelectedTexts(&["k"])]),
+                expectations: Box::new([CurrentSelectedTexts(&["spamk"])]),
                 terminal_height: None,
                 similar_vim_combos: &[],
                 only: false,
