@@ -2212,12 +2212,51 @@ impl Editor {
             );
             self.clamp(context)?;
             self.buffer_mut().reparse_tree()?;
+            self.restore_selection_unit_after_insert(context)?;
         }
         // TODO: continue from here, need to add test: upon exiting insert mode, should close all panels
         // Maybe we should call this function the exit_insert_mode?
 
         self.mode = Mode::Normal;
         self.selection_set.unset_initial_range();
+        Ok(())
+    }
+
+    /// After leaving Insert mode, the selection is shrunk to the character before the cursor.
+    /// For unit-based selection modes, expand it back to the unit under that character,
+    /// so that the selection is consistent with the current selection mode.
+    ///
+    /// Falls back to the single character when the unit does not touch the
+    /// character before the cursor (e.g. after typing a newline), so that
+    /// the selection never jumps away from the edit.
+    fn restore_selection_unit_after_insert(&mut self, context: &Context) -> anyhow::Result<()> {
+        use SelectionMode::*;
+        let mode = self.selection_set.mode().clone();
+        if !matches!(mode, Subword | Word | BigWord | Line | LineFull) {
+            return Ok(());
+        }
+        let selection_set = {
+            let buffer = self.buffer.borrow();
+            self.selection_set
+                .apply(self.selection_set.mode.clone(), |selection| {
+                    let char_range = selection.extended_range();
+                    let restored = Selection::get_selection_(
+                        &buffer,
+                        selection,
+                        &mode,
+                        &MovementApplicandum::Current(IfCurrentNotFound::LookBackward),
+                        &self.cursor_direction,
+                        context,
+                    )?
+                    .map(|result| result.selection)
+                    .filter(|restored| {
+                        let range = restored.extended_range();
+                        range.start <= char_range.start && char_range.start <= range.end
+                    });
+                    Ok(restored.unwrap_or_else(|| selection.clone()))
+                })?
+        };
+        self.set_selection_set(selection_set, context);
         Ok(())
     }
 
