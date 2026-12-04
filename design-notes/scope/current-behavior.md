@@ -5,7 +5,7 @@ Repository observations gathered during the discussion. These describe current d
 - **Cursor/anchor**
   - `/` is **Swap Cursor**.
   - `?` is **Swap Anchor** for selection extension.
-  - Reference: [Other Movements](../docs/docs/normal-mode/other-movements.md)
+  - Reference: [Other Movements](../../docs/docs/normal-mode/other-movements.md)
 
 - **Search**
   - Local search is scoped to the current file; global search searches across the project.
@@ -15,24 +15,24 @@ Repository observations gathered during the discussion. These describe current d
   - `n f` / `space f` searches for the current selection in the corresponding local/global scope.
   - No general range-bounded local search feature was found in the behavior/docs inspected.
   - Global search configuration supports include and exclude file globs; this is a file-pattern filter, distinct from a reusable set of file/range scopes.
-  - References: [Secondary Selection Modes](../docs/docs/normal-mode/selection-modes/secondary.md), [Actions](../docs/docs/normal-mode/actions.md)
-  - Global search configuration reference: [Search in Ki](../docs/docs/normal-mode/search-config.md)
+  - References: [Secondary Selection Modes](../../docs/docs/normal-mode/selection-modes/secondary.md), [Actions](../../docs/docs/normal-mode/actions.md)
+  - Global search configuration reference: [Search in Ki](../../docs/docs/normal-mode/search-config.md)
 
 - **Syntax Node and movement**
   - Syntax Node mode is Tree-sitter based and has coarse/fine variants.
   - The documented First/Last meaning for Syntax Node is first/last named sibling, not the last line of the selected node.
-  - References: [Primary Selection Modes](../docs/docs/normal-mode/selection-modes/primary.md), [Core Movements](../docs/docs/normal-mode/core-movements.md)
+  - References: [Primary Selection Modes](../../docs/docs/normal-mode/selection-modes/primary.md), [Core Movements](../../docs/docs/normal-mode/core-movements.md)
 
 - **Reveal**
   - Reveal Selection lays out viewports based on selections exposed by the current selection mode.
   - Reveal Cursor and Reveal Mark show cursor and mark locations.
   - Global Reveal can display Quickfix entries across files.
-  - References: [Space Menu: Reveal](../docs/docs/normal-mode/space-menu.md), [Global Reveal and Multi-cursor](../docs/docs/global-reveal-and-multicursor.md)
+  - References: [Space Menu: Reveal](../../docs/docs/normal-mode/space-menu.md), [Global Reveal and Multi-cursor](../../docs/docs/global-reveal-and-multicursor.md)
 
 - **Core model and components**
   - Ki documents selection modes and movements as composable primitives.
   - Ki describes components, including prompts and completion dropdowns, as editors.
-  - References: [Core Concepts](../docs/docs/core-concepts.md), [Prompt](../docs/docs/prompt.md)
+  - References: [Core Concepts](../../docs/docs/core-concepts.md), [Prompt](../../docs/docs/prompt.md)
 
 - **First/Last and implicit domains**
   - First/Last is currently mode-specific: it does not always mean first/last in the file.
@@ -46,21 +46,21 @@ Repository observations gathered during the discussion. These describe current d
   - Quickfix: first/last entry of the whole Quickfix list.
   - These implicit domains are the behavior to generalize. With scopes, the desired invariant is: First/Last finds the first/last unit of the active selection mode inside the active scope.
   - Scope and unit mode form a composition matrix: file, line, word, paragraph, syntax node, selection/range, and multiple captures can each be paired with character, subword, word, line, syntax-node, search-result, and other unit modes.
-  - See [Selection scope user notes](./selection-scope-user-notes.md) for the matrix and multi-cursor interpretation.
+  - See [Selection scope user notes](./user-notes.md) for the matrix and multi-cursor interpretation.
 
 - **Movement with multiple selections**
   - In Normal mode, a movement is generated separately for every current selection.
   - The generated selection set is all-or-nothing: if any selection has no result for that movement, no updated set is returned, and none of the selections move.
-  - This is implemented by [`SelectionSet::generate`](../src/selection.rs) collecting optional results through [`NonEmptyTryCollectOption`](../src/non_empty_extensions.rs); [`Editor::select`](../src/components/editor/mod.rs) leaves the set unchanged when generation returns `None`.
+  - This is implemented by [`SelectionSet::generate`](../../src/selection.rs) collecting optional results through [`NonEmptyTryCollectOption`](../../src/non_empty_extensions.rs); [`Editor::select`](../../src/components/editor/mod.rs) leaves the set unchanged when generation returns `None`.
   - MultiCursor mode is different: movement adds a selection from the active selection rather than moving all existing selections. After the cursor-adding action returns to Normal mode, subsequent movements move all selections.
-  - References: [`Editor::handle_movement`](../src/components/editor/mod.rs), [`Editor::add_cursor`](../src/components/editor/mod.rs), [multi-cursor movement test](../src/components/test_editor.rs)
+  - References: [`Editor::handle_movement`](../../src/components/editor/mod.rs), [`Editor::add_cursor`](../../src/components/editor/mod.rs), [multi-cursor movement test](../../src/components/test_editor.rs)
 
 - **Range updates after edits**
   - A range shifts when an edit is before it and shrinks or expands when the edited range is contained within it.
   - An edit that fully covers a `CharIndexRange` invalidates that range. `SelectionSet::apply_edit` handles an invalidated selection by clamping it to a valid buffer position.
-  - References: [`CharIndexRange::apply_edit`](../src/char_index_range.rs), [`SelectionSet::apply_edit`](../src/selection.rs)
+  - References: [`CharIndexRange::apply_edit`](../../src/char_index_range.rs), [`SelectionSet::apply_edit`](../../src/selection.rs)
 
 - **Deleting all file contents**
   - The file/buffer remains open when its contents are deleted; the buffer can be empty and still have an empty selection/cursor.
-  - A test deletes all lines and expects empty content and an empty selection: [test](../src/components/test_editor.rs).
+  - A test deletes all lines and expects empty content and an empty selection: [test](../../src/components/test_editor.rs).
   - File scope is currently an implicit current-buffer domain, not a stored text range. The lifecycle of a new selection-derived scope after complete deletion is undecided.

@@ -7,7 +7,7 @@
   - Apply actions to one or more selections.
   - Positional, keyboard-layout-agnostic keymaps.
   - Components, including prompts and completion dropdowns, use editor-like interactions.
-  - Reference: [Core Concepts](../docs/docs/core-concepts.md)
+  - Reference: [Core Concepts](../../docs/docs/core-concepts.md)
 
 - **Selection and navigation**
   - **Primary selection modes**
@@ -15,18 +15,18 @@
     - Line and Full Line
     - Word and Big Word
     - Subword, Character, Paragraph
-    - Reference: [Primary Selection Modes](../docs/docs/normal-mode/selection-modes/primary.md)
+    - Reference: [Primary Selection Modes](../../docs/docs/normal-mode/selection-modes/primary.md)
   - **Core movements**
     - Left/Right, Previous/Next, Up/Down
     - First/Last, Jump, Index, Parent Line, Current
     - Movement behavior depends on selection mode.
-    - Reference: [Core Movements](../docs/docs/normal-mode/core-movements.md)
+    - Reference: [Core Movements](../../docs/docs/normal-mode/core-movements.md)
   - **Secondary selection modes**
     - Local and global search selections
     - LSP diagnostics and locations
     - Git hunks, Quickfix entries, Marks
     - Repeat the last secondary selection mode
-    - Reference: [Secondary Selection Modes](../docs/docs/normal-mode/selection-modes/secondary.md)
+    - Reference: [Secondary Selection Modes](../../docs/docs/normal-mode/selection-modes/secondary.md)
 
 - **Editing actions**
   - Insert, change, delete, cut, copy, paste, replace
@@ -34,13 +34,13 @@
   - Text transformations, including casing, wrap/unwrap, and comments
   - Surround text; select inside/around or change delimiters
   - Save, with formatting when available
-  - Reference: [Actions](../docs/docs/normal-mode/actions.md)
+  - Reference: [Actions](../../docs/docs/normal-mode/actions.md)
 
 - **Selection-changing submodes and momentary layers**
   - Extend selections and adjust their endpoints.
   - Multi-cursor: add and manage cursors; apply supported actions at multiple positions.
   - Delete, Cut, Copy/Duplicate, Paste, Open, Eat, Swap, and related layers.
-  - References: [Submodes](../docs/docs/sub-modes/index.md), [Momentary Layers](../docs/docs/momentary-layers/index.md)
+  - References: [Submodes](../../docs/docs/sub-modes/index.md), [Momentary Layers](../../docs/docs/momentary-layers/index.md)
 
 - **Search and replacement**
   - Literal, Regex, AST-Grep, and Naming Convention Agnostic search modes.
@@ -48,27 +48,27 @@
   - Search the current selection or clipboard; repeat the last search.
   - Local search is in the current file; global search is across the project.
   - Replacement patterns, replace all, and global include/exclude globs.
-  - Reference: [Search in Ki](../docs/docs/normal-mode/search-config.md)
+  - Reference: [Search in Ki](../../docs/docs/normal-mode/search-config.md)
 
 - **Quickfix, Reveal, and global multi-cursor**
   - Quickfix lists collect locations such as global search and LSP results.
   - Reveal selections, cursors, marks, and global Quickfix entries.
   - Global multi-cursor can place cursors at Quickfix results across files.
-  - References: [Global Reveal and Multi-cursor](../docs/docs/global-reveal-and-multicursor.md), [Space Menu](../docs/docs/normal-mode/space-menu.md)
+  - References: [Global Reveal and Multi-cursor](../../docs/docs/global-reveal-and-multicursor.md), [Space Menu](../../docs/docs/normal-mode/space-menu.md)
 
 - **Prompts, pickers, and menus**
   - Text-input prompts and prompt history.
   - Pickers for files, themes, Git status, LSP symbols, and Quickfix entries.
   - Space menu for context actions, project navigation, and editor commands.
   - Completion dropdowns and completion information.
-  - References: [Prompt](../docs/docs/prompt.md), [Space Menu](../docs/docs/normal-mode/space-menu.md)
+  - References: [Prompt](../../docs/docs/prompt.md), [Space Menu](../../docs/docs/normal-mode/space-menu.md)
 
 - **Files and project navigation**
   - File Explorer: open, add, duplicate, move/rename, refresh, delete paths.
   - File and buffer pickers; switch between opened buffers.
   - Mark files and navigate between them.
   - Git status, branch picker, hunks, and blame.
-  - Reference: [File Explorer](../docs/docs/file-explorer.md)
+  - Reference: [File Explorer](../../docs/docs/file-explorer.md)
 
 - **Language features**
   - Tree-sitter syntax-node selection and syntax-aware editing.
@@ -81,13 +81,13 @@
   - View alignment, window cycling and closing.
   - Movement history; swap cursor or selection anchor.
   - System clipboard and editor clipboard history.
-  - References: [Insert Mode](../docs/docs/insert-mode.md), [Universal Keybindings](../docs/docs/universal-keybindings.md)
+  - References: [Insert Mode](../../docs/docs/insert-mode.md), [Universal Keybindings](../../docs/docs/universal-keybindings.md)
 
 - **Themes, configuration, and integrations**
   - Theme picker and syntax-highlighting themes.
   - Language-specific formatter, Tree-sitter grammar, and LSP settings.
   - VS Code and JetBrains integrations are present in the repository.
-  - Reference: [Themes](../docs/docs/themes.md)
+  - Reference: [Themes](../../docs/docs/themes.md)
 
 - **Scoping discussion**
   - Main motivation: first/last line of a selection as an alternative to Swap Cursor/Swap Anchor; scope navigation and scope actions such as search.
@@ -103,4 +103,4 @@
   - Scoping global search to a set of files has also been raised as a possible application, but cross-file behavior is not the current design focus.
   - Global search already has include/exclude file globs; whether a reusable scope should compose with or generalize that mechanism is open.
   - New scope behavior should preserve Ki's existing interaction semantics and compose with selection modes, movements, search, Reveal, and actions rather than requiring feature-specific consistency rules.
-  - See [Selection scope user notes](./selection-scope-user-notes.md) and [current behavior](./selection-scope-current-behavior.md).
+  - See the [scope topic](../scope/README.md), including the [proposal](../scope/proposal.md).
