@@ -122,6 +122,38 @@ zeta
 }
 
 #[test]
+fn reveal_mark_preserves_extended_selection_highlight() -> anyhow::Result<()> {
+    execute_test(|s| {
+        Box::new([
+            App(OpenFile {
+                path: s.main_rs(),
+                owner: BufferOwner::User,
+                focus: true,
+            }),
+            Editor(SetContent("marked\nalpha beta gamma".to_string())),
+            Editor(SetRectangle(Rectangle {
+                origin: Position::new(0, 0),
+                width: 30,
+                height: 5,
+            })),
+            Editor(MatchLiteral("marked".to_string())),
+            App(ToggleSelectionMark),
+            Editor(SetSelectionMode(IfCurrentNotFound::LookForward, Word)),
+            Editor(MoveSelection(Right)),
+            Editor(EnableSelectionExtension),
+            Editor(MoveSelection(Right)),
+            Editor(MoveSelection(Right)),
+            Expect(CurrentSelectedTexts(&["alpha beta gamma"])),
+            Editor(ToggleReveal(Reveal::Mark)),
+            Expect(ExpectKind::CountHighlightedCells(
+                StyleKey::UiPrimarySelection,
+                6,
+            )),
+        ])
+    })
+}
+
+#[test]
 fn reveal_selections() -> anyhow::Result<()> {
     execute_test(|s| {
         Box::new([

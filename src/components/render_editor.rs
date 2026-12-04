@@ -261,6 +261,10 @@ impl Editor {
         title_grid_height: usize,
     ) -> crate::grid::Grid {
         let buffer = self.buffer();
+        let primary_selection_range = self.selection_set.primary_selection().range();
+        let primary_section = buffer
+            .char_index_range_to_byte_range(primary_selection_range)
+            .ok();
         let ranges = match reveal {
             Reveal::CurrentSelectionMode => self
                 .revealed_selections(
@@ -286,12 +290,8 @@ impl Editor {
                 .collect_vec(),
         }
         .into_iter()
-        .chain(
-            // The primary selection should always be rendered as a section
-            buffer
-                .char_index_range_to_byte_range(self.selection_set.primary_selection().range())
-                .ok(),
-        )
+        // The primary selection should always be rendered as a section.
+        .chain(primary_section.clone())
         .sorted_by_key(|range| (range.start, range.end))
         .unique()
         .collect_vec();
@@ -306,11 +306,7 @@ impl Editor {
             render_area
                 .height
                 .saturating_sub(adjusted_title_grid_height),
-            buffer
-                .char_index_range_to_byte_range(
-                    self.selection_set.primary_selection().extended_range(),
-                )
-                .unwrap_or_default(),
+            primary_section.unwrap_or_default(),
         );
 
         let grid = viewport_sections.into_iter().fold(
@@ -343,8 +339,7 @@ impl Editor {
                 let show_cursors = show_cursors
                     && match reveal {
                         Reveal::CurrentSelectionMode | Reveal::Mark => {
-                            protected_range
-                                == self.selection_set.primary_selection().extended_range()
+                            protected_range == primary_selection_range
                         }
                         Reveal::Cursor => true,
                     };
@@ -573,8 +568,7 @@ impl Editor {
                     .collect_vec(),
                 theme,
                 if focused
-                    && protected_range
-                        == Some(self.selection_set.primary_selection().extended_range())
+                    && protected_range == Some(self.selection_set.primary_selection().range())
                 {
                     Some(
                         cursor_position
@@ -770,7 +764,7 @@ impl Editor {
             );
             match reveal {
                 Some(Reveal::CurrentSelectionMode)
-                    if protected_range != Some(primary_selection.extended_range()) =>
+                    if protected_range != Some(primary_selection.range()) =>
                 {
                     no_primary_selection
                 }
@@ -782,7 +776,7 @@ impl Editor {
                     no_primary_selection
                 }
                 Some(Reveal::Mark)
-                    if protected_range != Some(primary_selection.extended_range())
+                    if protected_range != Some(primary_selection.range())
                         && marks
                             .iter()
                             .any(|mark| Some(mark) == protected_range.as_ref()) =>
