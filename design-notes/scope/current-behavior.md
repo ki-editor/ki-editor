@@ -36,7 +36,7 @@ Repository observations gathered during the discussion. These describe current d
 
 - **First/Last and implicit domains**
   - First/Last is currently mode-specific: it does not always mean first/last in the file.
-  - Character mode: first/last character of the current line.
+  - Character mode: first/last character of the current line ([`Character::first/last`](../../src/selection_mode/character.rs), test `first_last_of_line`). Note: the [Core Movements](../../docs/docs/normal-mode/core-movements.md) table says "current subword"; the docs are stale.
   - Subword mode: first/last subword of the current word.
   - Word mode: first/last word of the current line.
   - Line and Full Line: first/last non-empty or complete line of the current file.
@@ -45,8 +45,7 @@ Repository observations gathered during the discussion. These describe current d
   - Fine Syntax Node: sibling/child navigation in the fine syntax context.
   - Quickfix: first/last entry of the whole Quickfix list.
   - These implicit domains are the behavior to generalize. With scopes, the desired invariant is: First/Last finds the first/last unit of the active selection mode inside the active scope.
-  - Scope and unit mode form a composition matrix: file, line, word, paragraph, syntax node, selection/range, and multiple captures can each be paired with character, subword, word, line, syntax-node, search-result, and other unit modes.
-  - See [Selection scope user notes](./user-notes.md) for the matrix and multi-cursor interpretation.
+  - See the [proposal](./proposal.md#2a-firstlast-matrix) for the scope-by-unit matrix.
 
 - **Movement with multiple selections**
   - In Normal mode, a movement is generated separately for every current selection.
@@ -57,6 +56,8 @@ Repository observations gathered during the discussion. These describe current d
 
 - **Range updates after edits**
   - A range shifts when an edit is before it and shrinks or expands when the edited range is contained within it.
+  - An insertion exactly at either boundary does not grow the range: at the start it shifts the range, at the end it leaves it unchanged.
+  - An edit overlapping the back of a range clips it to `range.start..edit.start`. An edit overlapping the front returns `edit.end..range.end` **without applying the edit's offset**, which looks wrong: range `10..20`, delete `5..15` (offset −10) yields `15..20` instead of `5..10`. The test `trim_front_if_edited_range_intersects_front` asserts this unshifted result (`apply_edit(10..20, &(0..12), 3) == 12..20`, while the surviving text is at `15..23`), so it is either intentional or a bug the test locks in. Ask the maintainers.
   - An edit that fully covers a `CharIndexRange` invalidates that range. `SelectionSet::apply_edit` handles an invalidated selection by clamping it to a valid buffer position.
   - References: [`CharIndexRange::apply_edit`](../../src/char_index_range.rs), [`SelectionSet::apply_edit`](../../src/selection.rs)
 

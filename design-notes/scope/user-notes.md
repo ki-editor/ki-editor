@@ -34,39 +34,18 @@ Direct excerpts:
 
 > "think about how scoping primitive interact with all these concepts in key, if the interaction is not obvious state it."
 
-## First/Last matrix
+The scope-by-unit First/Last matrix that grew out of these notes now lives in [proposal.md §2a](./proposal.md#2a-firstlast-matrix).
 
-The scope and unit mode are separate dimensions. The desired invariant is:
+## Multi-cursor
 
-> First/Last means the first/last unit of the active selection mode within the active scope.
-
-The current implementation is not yet consistent with this invariant. For example, First/Last in Word mode currently means the first/last word of the current line, rather than the first/last word of the file or a captured selection-derived scope.
-
-Examples:
-
-| Scope | Character | Subword | Word | Line | Paragraph | Syntax Node | Search/Result |
-|---|---|---|---|---|---|---|---|
-| File | First/last character of file | First/last subword of file | First/last word of file | First/last line of file | First/last paragraph of file | First/last top-level unit or range-contained node | First/last match or entry in file |
-| Current line | First/last character of line | First/last subword of line | First/last word of line | The current line | N/A unless the paragraph is on this line | First/last syntax node on line | First/last match on line |
-| Current word/identifier | First/last character of word | First/last subword of identifier | The current word | N/A | N/A | First/last node contained in word | First/last match in word |
-| Paragraph | First/last character of paragraph | First/last subword of paragraph | First/last word of paragraph | First/last line of paragraph | The current paragraph | First/last node contained in paragraph | First/last match in paragraph |
-| Syntax node | First/last character of node | First/last subword of node | First/last word of node | First/last line of node | First/last paragraph of node | First/last child/sibling or contained node | First/last match in node |
-| Captured selection/range | First/last character in range | First/last subword in range | First/last word in range | First/last line in range | First/last paragraph in range | First/last node contained in range | First/last match in range |
-| Multiple captures | Apply the same operation independently to each captured scope | Apply independently | Apply independently | Apply independently | Apply independently | Apply independently | Apply independently |
-
-This is a scope-by-unit matrix, not a list of special commands. Syntax mode, for example, should answer "first/last syntax node" according to the active scope. It should not be redefined as "first/last line" unless Line mode is active.
-
-## Multi-cursor interpretation
-
-- Multiple cursors establish multiple separate scopes.
-- Each scope has independent first/last navigation.
-- If an independent cursor has no valid unit, it need not block other cursors.
-- If the same operation is represented as normal multi-selection movement, preserve Ki's all-or-nothing behavior: if any cursor has no valid destination, no selections move.
+- Multiple cursors establish multiple separate scopes, one per selection.
 - Captured scope boundaries remain separate from active selections that move within them.
+- Movement keeps Ki's all-or-nothing behavior: if any cursor has no valid destination, no selections move (decision D5).
 
 > "multicursor -> fixing scope is i think multiple seperate scopes."
 
-> "If a cursor has no valid next selection inside its own scope, just like in the file scope, it should not block all cursors' movements."
+> ~~"If a cursor has no valid next selection inside its own scope, just like in the file scope, it should not block all cursors' movements."~~
+> *Superseded.* This was based on a wrong assumption about how file-scope movement works today. After checking (see [current behavior](./current-behavior.md#movement-with-multiple-selections)), the owner chose to keep the existing behavior:
 
 > "follow the same behavior. the new features we add in key need to be
 > 1. introduced in a way that it is by design consistent.

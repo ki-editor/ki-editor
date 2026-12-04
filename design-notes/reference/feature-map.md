@@ -89,18 +89,5 @@
   - VS Code and JetBrains integrations are present in the repository.
   - Reference: [Themes](../../docs/docs/themes.md)
 
-- **Scoping discussion**
-  - Main motivation: first/last line of a selection as an alternative to Swap Cursor/Swap Anchor; scope navigation and scope actions such as search.
-  - Current design work is about the concept of scope, before deciding its consequences and edge behavior.
-  - Local/global are existing search scopes: current file/project.
-  - A narrower scope such as a syntax node, extended range, or multiple selected lines has been discussed, but is not an existing general-purpose scope feature.
-  - Current design direction: multi-cursor selections would establish multiple separate scopes.
-  - Scope ranges remain separate from the active selections that move within them; the current selections, whatever produced them, are the proposed source of those ranges.
-  - Movement across multiple scoped selections should preserve current all-or-nothing behavior: if any selection has no valid destination, none move.
-  - First/Last has a proposed universal meaning: find the first/last unit of the active selection mode inside the active scope. Examples include first/last word in a line, syntax node, selected range, or file; first/last line in a syntax node or selected range; and first/last search match in a captured scope.
-  - Scope and unit mode should compose as two independent dimensions rather than as special movement implementations. Character, subword, word, line, paragraph, syntax node, search, Quickfix, Git hunk, diagnostic, and mark modes can all operate inside file, line, paragraph, syntax-node, range, or multi-capture scopes.
-  - Edit tracking for captured scopes is unresolved. Existing range behavior shrinks ranges for contained deletions and invalidates a range fully covered by an edit; file scope itself remains when the buffer is empty.
-  - Scoping global search to a set of files has also been raised as a possible application, but cross-file behavior is not the current design focus.
-  - Global search already has include/exclude file globs; whether a reusable scope should compose with or generalize that mechanism is open.
-  - New scope behavior should preserve Ki's existing interaction semantics and compose with selection modes, movements, search, Reveal, and actions rather than requiring feature-specific consistency rules.
-  - See the [scope topic](../scope/README.md), including the [proposal](../scope/proposal.md).
+- **Proposed, not implemented**
+  - Selection scope: see the [scope topic](../scope/README.md).
