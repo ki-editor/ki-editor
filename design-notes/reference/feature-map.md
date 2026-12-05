@@ -27,6 +27,7 @@
     - Git hunks, Quickfix entries, Marks
     - Repeat the last secondary selection mode
     - Reference: [Secondary Selection Modes](../../docs/docs/normal-mode/selection-modes/secondary.md)
+  - Full inventory with keys and scopes: [selection modes and scopes](./selection-modes-and-scopes.md)
 
 - **Editing actions**
   - Insert, change, delete, cut, copy, paste, replace
@@ -91,3 +92,5 @@
 
 - **Proposed, not implemented**
   - Selection scope: see the [scope topic](../scope/README.md).
+  - Layers as verbs over targets: see the [verb-target topic](../verb-target/README.md).
+  - Core movements derived from shared rules (outer movement, no mode-specific movement code): see the [movement rules topic](../movement-rules/README.md). Today's per-mode table is the [movement matrix](./movement-matrix.md).

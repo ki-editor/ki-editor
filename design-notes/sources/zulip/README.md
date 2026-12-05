@@ -1,6 +1,6 @@
 # Zulip source threads
 
-Text extracted (unedited) from Zulip threads that motivated the scope work. The original PDF exports were removed to keep the repo small.
+Text extracted (unedited) from Zulip threads that motivated the scope and movement rules work. The original PDF exports were removed to keep the repo small.
 
 - [Scoped Movement](./scoped-movement.md)
 - [Bounded selection](./bounded-selection.md)
@@ -11,3 +11,4 @@ Text extracted (unedited) from Zulip threads that motivated the scope work. The 
 - [Keymap: Chording](./chording.md)
 - [Keymap: Gap selection mode](./gap-selection-mode.md)
 - [Keymap: Keyspace for more selection modes](./idea-keyspace-for-more-selection-modes-by-pressing-two-once.md)
+- [Keymap: Re-evaluating keymap philosophy](./re-evaluating-keymap-philosophy.md)

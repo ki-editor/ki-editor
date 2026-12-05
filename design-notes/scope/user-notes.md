@@ -34,7 +34,7 @@ Direct excerpts:
 
 > "think about how scoping primitive interact with all these concepts in key, if the interaction is not obvious state it."
 
-The scope-by-unit First/Last matrix that grew out of these notes now lives in [proposal.md §2a](./proposal.md#2a-firstlast-matrix).
+The First/Last domains that grew out of these notes are now in [proposal.md §2](./proposal.md#2-domains-ki-already-has).
 
 ## Multi-cursor
 
@@ -45,7 +45,7 @@ The scope-by-unit First/Last matrix that grew out of these notes now lives in [p
 > "multicursor -> fixing scope is i think multiple seperate scopes."
 
 > ~~"If a cursor has no valid next selection inside its own scope, just like in the file scope, it should not block all cursors' movements."~~
-> *Superseded.* This was based on a wrong assumption about how file-scope movement works today. After checking (see [current behavior](./current-behavior.md#movement-with-multiple-selections)), the owner chose to keep the existing behavior:
+> *Superseded.* This was based on a wrong assumption about how file-scope movement works today. After checking (see "Movement with multiple selections" in [current behavior](./current-behavior.md)), the owner chose to keep the existing behavior:
 
 > "follow the same behavior. the new features we add in key need to be
 > 1. introduced in a way that it is by design consistent.
@@ -76,3 +76,21 @@ The scope-by-unit First/Last matrix that grew out of these notes now lives in [p
 > "give me bulleted hierarchical list."
 
 > "think about how scoping primitive interact with all these concepts in key, if the interaction is not obvious state it."
+
+## Scope as a generalisation; Local and Global as selection modes
+
+A later discussion. The brainstorm it led to is in [exploration-units.md](./exploration-units.md).
+
+- Scope is valued as a generalisation and a source of consistency, even where a single combination is useless.
+- Local/Global currently follow the contiguous (primary) vs non-contiguous (secondary) split.
+- Selection modes already act like scopes; the open question is whether Local and Global can be selection modes.
+
+> "I think even though nobody needs that, scope feature being a generalisation allows that among other enablements. Scoping is a consistentization and a generalisation that way! If user doesn't want to accidently move to next word and end up in another file he should not have set the scope to global right? the distinction between global and local are sort of made for contiguous or primary vs non-continguous aka secondary. I am thinking of this idea as a innocent but radical enablement."
+
+> "I don't know what might get enabled with scoping and selection modes being more closer in Ki. Scopes Local/Global infused towards Selection modes."
+
+> "Currently there is distinction between selection mode and Local/Global? We have already sort of thought about Selection modes as scopes: go to last line of Current function, etc maybe even navigate to the errors only in the current git hunk. But we can think of Local Global as selection modes? Local being the equivalent of selection the whole file? moving to the next selection is to move to the next file being whole selected?"
+
+## Scope and movement overrides
+
+The owner sees scope as part of the answer to per-mode movement overrides, such as Line's empty lines: "I think the scoping feature has some contribution awaiting to resolving this." The full quote and the resulting proposal are in the [movement rules topic](../movement-rules/user-notes.md).

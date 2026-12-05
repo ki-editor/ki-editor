@@ -45,7 +45,7 @@ Repository observations gathered during the discussion. These describe current d
   - Fine Syntax Node: sibling/child navigation in the fine syntax context.
   - Quickfix: first/last entry of the whole Quickfix list.
   - These implicit domains are the behavior to generalize. With scopes, the desired invariant is: First/Last finds the first/last unit of the active selection mode inside the active scope.
-  - See the [proposal](./proposal.md#2a-firstlast-matrix) for the scope-by-unit matrix.
+  - See [proposal §2](./proposal.md#2-domains-ki-already-has) for how these become default domains.
 
 - **Movement with multiple selections**
   - In Normal mode, a movement is generated separately for every current selection.
@@ -65,3 +65,14 @@ Repository observations gathered during the discussion. These describe current d
   - The file/buffer remains open when its contents are deleted; the buffer can be empty and still have an empty selection/cursor.
   - A test deletes all lines and expects empty content and an empty selection: [test](../../src/components/test_editor.rs).
   - File scope is currently an implicit current-buffer domain, not a stored text range. The lifecycle of a new selection-derived scope after complete deletion is undecided.
+
+- **Local, Global and scope-like behavior elsewhere**
+  - The only explicit scope type is `enum Scope { Local, Global }` in [`app.rs`](../../src/app.rs). Full inventory of modes and scopes, explicit and implicit: [selection modes and scopes](../reference/selection-modes-and-scopes.md).
+  - Local and Global run through different machinery. A Local secondary mode sets a `SelectionMode` on the editor. A Global one fills the quickfix list and walks it in `GlobalMode::QuickfixListItem` ([`context.rs`](../../src/context.rs)). See `secondary_selection_modes_keybindings` in [`keymap.rs`](../../src/keymap.rs).
+  - Only secondary modes have a Global form. Primary modes are always local.
+  - Global Quickfix gives core movements their own meanings: `^` `v` = first entry of the previous/next file, `<<` `>>` = first entry of the previous/next line. Local Find is directional, Global Find is not. Reference: [Secondary Selection Modes](../../docs/docs/normal-mode/selection-modes/secondary.md).
+  - Global Quickfix has no key for the last entry in the current file. `^` `v` move between file groups and do nothing at the first or last file (`change_group_index` in [`dropdown_sync.rs`](../../src/components/dropdown_sync.rs)), so `v` `<` reaches the current file's last entry everywhere except in the last file.
+  - Moving in Local Quickfix (`n t`) doesn't update the quickfix list position. Returning with `space t` goes back to the entry you were on before switching, because `set_global_mode` in [`app.rs`](../../src/app.rs) applies `Movement::Current`, which leaves the position unchanged.
+  - The Buffer layer already moves between marked files with the core movement keys (`CycleMarkedFile(Movement)` in `buffer_keymap`, [`keymap.rs`](../../src/keymap.rs)). Its `u`/`o` labels look swapped relative to their dispatches.
+  - Global Multicursor sends every editor action to every editor (`handle_dispatch_editor` in [`multibuffer/global_multicursor.rs`](../../src/multibuffer/global_multicursor.rs)). Its documented limits are about changing the cursor set across files, not about which actions run.
+  - Jump inside Delete, Cut and Eat labels Subword targets. Jump in Normal mode, Swap and Add Cursor uses the current mode. See [verb-target current behavior](../verb-target/current-behavior.md).

@@ -16,6 +16,12 @@ Every Ki operation that walks over units already has a **domain**: the region wh
 
 What scope adds that nothing in Ki has today is a **fence**: one cursor moving through units with the guarantee that scoped movements cannot take it out. Multi-cursor split already covers the parallel case, acting on every unit at once (§10).
 
+**Why build it.** Scope is justified by generalisation, not by saving keys on a single trip (§10):
+
+- **One parameter.** It replaces the per-feature domains of §2 with one parameter and one rule: units of the mode, inside the domain. The per-mode First/Last containers, Jump's viewport, and Local vs Global become default values of that parameter.
+- **The container movements need.** The [movement rules](../movement-rules/proposal.md#6-what-scope-contributes) topic derives per-mode movements, such as Line's empty lines and Global Quickfix's file jumps, from one outer-movement role. That role needs a parent unit, and the scope is where it comes from.
+- **Both sides recorded.** Cases for and against are kept in the [ledger](./cases.md). None of the cases for depends on saving keys on one trip.
+
 ## 2. Domains Ki already has
 
 These are facts about current behavior. See [current behavior](./current-behavior.md) for details.
