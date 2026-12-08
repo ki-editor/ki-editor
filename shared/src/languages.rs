@@ -56,6 +56,7 @@ pub fn languages() -> HashMap<String, Language> {
         ("javascriptreact", javascriptreact()),
         ("svelte", svelte()),
         ("json", json()),
+        ("janet", janet()),
         ("julia", julia()),
         ("just", just()),
         ("kiquickfix", kiquickfix()),
@@ -829,6 +830,23 @@ fn json() -> Language {
             id: "json".to_string(),
             kind: GrammarConfigKind::CargoLinked(CargoLinkedTreesitterLanguage::JSON),
         }),
+        ..Language::new()
+    }
+}
+
+fn janet() -> Language {
+    Language {
+        extensions: to_vec(&["janet"]),
+        lsp_language_id: Some(LanguageId::new("janet")),
+        tree_sitter_grammar_config: Some(GrammarConfig {
+            id: "janet_simple".to_string(),
+            kind: GrammarConfigKind::FromSource {
+                url: "https://github.com/sogaiu/tree-sitter-janet-simple".to_string(),
+                commit: "main".to_string(),
+                subpath: None,
+            },
+        }),
+        line_comment_prefix: Some("#".to_string()),
         ..Language::new()
     }
 }
