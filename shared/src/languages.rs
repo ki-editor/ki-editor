@@ -839,7 +839,7 @@ fn janet() -> Language {
         extensions: to_vec(&["janet"]),
         lsp_language_id: Some(LanguageId::new("janet")),
         tree_sitter_grammar_config: Some(GrammarConfig {
-            id: "janet_simple".to_string(),
+            id: "janet".to_string(),
             kind: GrammarConfigKind::FromSource {
                 url: "https://github.com/sogaiu/tree-sitter-janet-simple".to_string(),
                 commit: "main".to_string(),
