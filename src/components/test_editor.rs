@@ -7435,3 +7435,37 @@ fn enter_normal_mode_does_not_restore_selection_unit_away_from_cursor() -> anyho
         ])
     })
 }
+
+#[test]
+fn go_to_line_places_cursor_at_first_non_whitespace_character() -> anyhow::Result<()> {
+    let expected_position = Position::new(1, 2);
+    execute_test(|s| {
+        Box::new([
+            App(OpenFile {
+                path: s.main_rs(),
+                owner: BufferOwner::User,
+                focus: true,
+            }),
+            Editor(SetContent("first\n  second\nthird".to_string())),
+            Editor(GoToLine(expected_position.line)),
+            Expect(EditorCursorPosition(expected_position)),
+        ])
+    })
+}
+
+#[test]
+fn go_to_line_beyond_last_line_clamps_to_last_line() -> anyhow::Result<()> {
+    let expected_position = Position::new(2, 0);
+    execute_test(|s| {
+        Box::new([
+            App(OpenFile {
+                path: s.main_rs(),
+                owner: BufferOwner::User,
+                focus: true,
+            }),
+            Editor(SetContent("first\nsecond\nthird".to_string())),
+            Editor(GoToLine(100)),
+            Expect(EditorCursorPosition(expected_position)),
+        ])
+    })
+}

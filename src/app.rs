@@ -296,28 +296,39 @@ impl<T: Frontend> App<T> {
     }
 
     /// This is the main event loop.
-    pub fn run(mut self, entry_path: Option<AbsolutePath>) -> Result<(), anyhow::Error> {
+    pub fn run(
+        mut self,
+        entry_path: Option<AbsolutePath>,
+        entry_line_index: Option<usize>,
+    ) -> Result<(), anyhow::Error> {
         self.set_terminal_options()?;
 
-        let first_dispatch = entry_path.map(|entry_path| {
-            if entry_path.as_ref().is_dir() {
-                Dispatch::OpenFileExplorer
-            } else if !entry_path.as_ref().exists() {
-                Dispatch::OpenNewFile { path: entry_path }
-            } else {
-                Dispatch::OpenFile {
-                    path: entry_path,
-                    owner: BufferOwner::User,
-                    focus: true,
+        let initial_dispatches = entry_path
+            .map(|entry_path| {
+                if entry_path.as_ref().is_dir() {
+                    Dispatches::one(Dispatch::OpenFileExplorer)
+                } else if !entry_path.as_ref().exists() {
+                    Dispatches::one(Dispatch::OpenNewFile { path: entry_path })
+                } else {
+                    Dispatches::one(Dispatch::OpenFile {
+                        path: entry_path,
+                        owner: BufferOwner::User,
+                        focus: true,
+                    })
+                    .append_some(
+                        entry_line_index.map(|line_index| Dispatch::ToEditor(GoToLine(line_index))),
+                    )
                 }
-            }
-        });
+            })
+            .unwrap_or_else(Dispatches::empty);
 
-        if let Some(first_dispatch) = first_dispatch {
+        for initial_dispatch in initial_dispatches.into_vec() {
             if let Err(error) = self.sender.send(AppMessage::ExternalDispatch(Box::new(
-                first_dispatch.clone(),
+                initial_dispatch.clone(),
             ))) {
-                log::error!("Failed to send the first dispatch {first_dispatch:?} due to {error}");
+                log::error!(
+                    "Failed to send the initial dispatch {initial_dispatch:?} due to {error}"
+                );
             }
         }
 

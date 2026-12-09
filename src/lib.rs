@@ -80,6 +80,7 @@ pub fn main() {
 #[derive(Default)]
 pub struct RunConfig {
     pub entry_path: Option<AbsolutePath>,
+    pub entry_line_index: Option<usize>,
     pub working_directory: Option<AbsolutePath>,
 }
 
@@ -166,7 +167,7 @@ pub fn run(config: RunConfig) -> anyhow::Result<()> {
             .map_err(|err| log::info!("main::run::crossterm {err:#?}"));
     });
 
-    app.run(config.entry_path)
+    app.run(config.entry_path, config.entry_line_index)
         .map_err(|error| anyhow::anyhow!("screen.run {:?}", error))?;
 
     Ok(())
