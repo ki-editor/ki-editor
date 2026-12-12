@@ -42,6 +42,7 @@ const INCLUDED_NVIM_TREESITTER_LANGUAGES: &[&str] = &[
     "json",
     "jsx",
     "julia",
+    "janet_simple",
     "just",
     "latex",
     "ki_quickfix",
