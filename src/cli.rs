@@ -2,13 +2,16 @@ use crate::components::editor_keymap_printer;
 use crate::embed;
 use crate::RunConfig;
 use chrono::Local;
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, CommandFactory, Parser, Subcommand};
 use convert_case::Casing;
 use grammar::cache_dir;
+use itertools::{Either, Itertools};
 use shared::absolute_path::AbsolutePath;
+use std::convert::Infallible;
 use std::fs::File;
 use std::io::{self, IsTerminal, Read};
 use std::path::PathBuf;
+use std::str::FromStr;
 use strum_macros::Display;
 
 const LOGO_ASCII_ART: &str = r#"
@@ -130,9 +133,59 @@ impl LogKind {
 
 #[derive(Args, Default, Clone)]
 struct EditArgs {
-    /// Path to file to edit. If not provided and stdin is not connected to a terminal,
+    /// Path to file to edit, optionally preceded or followed by `+LINE` to place
+    /// the cursor on that 1-based line (e.g. `ki +42 src/main.rs`).
+    /// If `+LINE` is supplied more than once, the last one is used.
+    /// If no path is provided and stdin is not connected to a terminal,
     /// content will be read from stdin and saved to a timestamp-based file
-    path: Option<String>,
+    #[arg(value_name = "+LINE|PATH")]
+    targets: Vec<EditTargetArg>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum EditTargetArg {
+    Line(usize),
+    Path(String),
+}
+
+impl FromStr for EditTargetArg {
+    type Err = Infallible;
+
+    fn from_str(arg: &str) -> Result<Self, Self::Err> {
+        Ok(parse_line_number(arg)
+            .map_or_else(|| EditTargetArg::Path(arg.to_string()), EditTargetArg::Line))
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct EditTarget {
+    pub(crate) path: Option<String>,
+    pub(crate) line_index: Option<usize>,
+}
+
+fn parse_line_number(target: &str) -> Option<usize> {
+    target
+        .strip_prefix('+')
+        .filter(|digits| !digits.is_empty() && digits.chars().all(|c| c.is_ascii_digit()))
+        .map(|digits| digits.parse().unwrap_or(usize::MAX))
+}
+
+pub(crate) fn parse_edit_targets(targets: Vec<EditTargetArg>) -> anyhow::Result<EditTarget> {
+    let (line_numbers, paths): (Vec<usize>, Vec<String>) =
+        targets.into_iter().partition_map(|target| match target {
+            EditTargetArg::Line(line_number) => Either::Left(line_number),
+            EditTargetArg::Path(path) => Either::Right(path),
+        });
+
+    match paths.as_slice() {
+        [_, _, ..] => Err(anyhow::anyhow!("Only one path can be supplied")),
+        _ => Ok(EditTarget {
+            path: paths.into_iter().next(),
+            line_index: line_numbers
+                .last()
+                .map(|line_number| line_number.saturating_sub(1)),
+        }),
+    }
 }
 
 #[derive(Args)]
@@ -195,7 +248,13 @@ pub(crate) fn parse_path_arg(path: String) -> anyhow::Result<EditAction> {
 }
 
 fn run_edit_command(args: EditArgs) -> anyhow::Result<()> {
-    let action = match args.path {
+    let EditTarget { path, line_index } =
+        parse_edit_targets(args.targets).unwrap_or_else(|error| {
+            Cli::command()
+                .error(clap::error::ErrorKind::ArgumentConflict, error)
+                .exit()
+        });
+    let action = match path {
         Some(path) => parse_path_arg(path)?,
         None => {
             if !io::stdin().is_terminal() {
@@ -216,6 +275,7 @@ fn run_edit_command(args: EditArgs) -> anyhow::Result<()> {
             };
             crate::run(RunConfig {
                 entry_path: Some(path),
+                entry_line_index: line_index,
                 working_directory,
             })
         }

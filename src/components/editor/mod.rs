@@ -334,6 +334,7 @@ impl Component for Editor {
             MoveWord { short, direction } => return self.move_word(short, context, direction),
             Backspace => return self.backspace(context),
             Delete => return self.delete_character_forward(context),
+            GoToLine(line_index) => return self.go_to_line(line_index, context),
             MoveToLineStart => return self.move_to_line_start(context),
             MoveToLineEnd => return self.move_to_line_end(),
             SelectLine(movement) => return self.select_line(movement, context),
@@ -3463,6 +3464,19 @@ impl Editor {
         )
     }
 
+    pub fn go_to_line(
+        &mut self,
+        line_index: usize,
+        context: &Context,
+    ) -> anyhow::Result<Dispatches> {
+        let char_index = {
+            let buffer = self.buffer();
+            let last_line_index = buffer.len_lines().saturating_sub(1);
+            buffer.first_non_whitespace_char_index(line_index.min(last_line_index))?
+        };
+        self.set_char_index_range((char_index..char_index).into(), context)
+    }
+
     pub fn move_to_line_start(&mut self, context: &Context) -> anyhow::Result<Dispatches> {
         let edit_transaction = EditTransaction::from_action_groups({
             let buffer = self.buffer();
@@ -5369,6 +5383,7 @@ pub enum DispatchEditor {
     Delete,
     Insert(String),
     InsertChar(char),
+    GoToLine(usize),
     MoveToLineStart,
     MoveToLineEnd,
     #[cfg(test)]
