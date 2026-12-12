@@ -129,7 +129,7 @@ const config: Config = {
                     title: "Community",
                     items: [
                         {
-                            html: `<svg style="display:inline;vertical-align:middle;margin-right:6px;" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg> Chat with Kimmunity`,
+                            html: `<a class="footer__link-item" href="https://ki-editor.zulipchat.com/join/zzhagqzl6wyzpqfeqxcsrkin/" target="_blank" rel="noopener noreferrer"><svg style="display:inline;vertical-align:middle;margin-right:6px;" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>Chat with Kimmunity</a>`,
                         },
                     ],
                 },
@@ -141,7 +141,7 @@ const config: Config = {
                             to: "/blog",
                         },
                         {
-                            html: `<svg style="display:inline;vertical-align:middle;margin-right:6px;" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0L19.2 12l-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg> Source Code`,
+                            html: `<a class="footer__link-item" href="https://github.com/ki-editor/ki-editor" target="_blank" rel="noopener noreferrer"><svg style="display:inline;vertical-align:middle;margin-right:6px;" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0L19.2 12l-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>Source Code</a>`,
                         },
                     ],
                 },
