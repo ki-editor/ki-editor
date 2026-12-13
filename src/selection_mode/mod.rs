@@ -1071,46 +1071,37 @@ pub trait PositionBasedSelectionMode {
 
         let mut new_cursor_char_index = buffer.position_to_char(new_position)?;
 
-        // Define which look direction to try first and second based on movement direction
-        let (first_look, second_look) = if is_up {
-            (
-                IfCurrentNotFound::LookBackward,
-                IfCurrentNotFound::LookForward,
-            )
-        } else {
-            (
-                IfCurrentNotFound::LookForward,
-                IfCurrentNotFound::LookBackward,
-            )
-        };
         loop {
-            if let Some(result) =
-                self.get_current_selection_by_cursor(buffer, new_cursor_char_index, first_look)?
-            {
-                if buffer.byte_to_line(result.range.start)? == new_position.line {
-                    let selection = (*current_selection)
-                        .clone()
-                        .set_range(buffer.byte_range_to_char_index_range(&result.range)?)
-                        .set_info(result.info);
-                    return Ok(Some(ApplyMovementResult {
-                        selection,
-                        sticky_column_index,
-                    }));
+            let candidate = |look| -> anyhow::Result<_> {
+                let Some(result) =
+                    self.get_current_selection_by_cursor(buffer, new_cursor_char_index, look)?
+                else {
+                    return Ok(None);
+                };
+                if buffer.byte_to_line(result.range.start)? != new_position.line {
+                    return Ok(None);
                 }
-            }
-            if let Some(result) =
-                self.get_current_selection_by_cursor(buffer, new_cursor_char_index, second_look)?
-            {
-                if buffer.byte_to_line(result.range.start)? == new_position.line {
-                    let selection = (*current_selection)
-                        .clone()
-                        .set_range(buffer.byte_range_to_char_index_range(&result.range)?)
-                        .set_info(result.info);
-                    return Ok(Some(ApplyMovementResult {
-                        selection,
-                        sticky_column_index,
-                    }));
-                }
+
+                let range = result.to_char_index_range(buffer)?;
+                // Measure to the nearest selected character, including for empty selections.
+                let last_char = range.start.max(range.end - 1);
+                let distance = range.start.0.saturating_sub(new_cursor_char_index.0)
+                    + new_cursor_char_index.0.saturating_sub(last_char.0);
+                Ok(Some((distance, range.start, result)))
+            };
+            let backward = candidate(IfCurrentNotFound::LookBackward)?;
+            let closest = match backward {
+                Some((0, _, _)) => backward,
+                _ => backward
+                    .into_iter()
+                    .chain(candidate(IfCurrentNotFound::LookForward)?)
+                    .min_by_key(|(distance, start, _)| (*distance, *start)),
+            };
+            if let Some((_, _, result)) = closest {
+                return Ok(Some(ApplyMovementResult {
+                    selection: result.to_selection(buffer, current_selection)?,
+                    sticky_column_index,
+                }));
             }
 
             // Move to next line
