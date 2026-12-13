@@ -5452,6 +5452,37 @@ java script"
 }
 
 #[test]
+fn vertical_movement_picks_the_same_word_in_a_gap_from_both_directions() -> anyhow::Result<()> {
+    // The column is closer to the right word in the first case and tied in the second.
+    const CASES: [(&str, &[&str]); 2] =
+        [("left    right", &["right"]), ("left     right", &["left"])];
+    CASES.into_iter().try_for_each(|(target_line, expected)| {
+        execute_test(|s| {
+            Box::new([
+                App(OpenFile {
+                    path: s.main_rs(),
+                    owner: BufferOwner::User,
+                    focus: true,
+                }),
+                Editor(SetContent(format!(
+                    "      top\n\n{target_line}\n      bottom"
+                ))),
+                Editor(MatchLiteral("top".to_string())),
+                Editor(SetSelectionMode(IfCurrentNotFound::LookForward, Word)),
+                Editor(MoveSelection(Down)),
+                Expect(CurrentSelectedTexts(expected)),
+                Editor(MoveSelection(Down)),
+                Expect(CurrentSelectedTexts(&["bottom"])),
+                Editor(MoveSelection(Up)),
+                Expect(CurrentSelectedTexts(expected)),
+                Editor(MoveSelection(Up)),
+                Expect(CurrentSelectedTexts(&["top"])),
+            ])
+        })
+    })
+}
+
+#[test]
 fn vertical_movement_sticky_column_iter_based_selection_mode() -> anyhow::Result<()> {
     execute_test(|s| {
         Box::new([
