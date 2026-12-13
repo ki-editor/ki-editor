@@ -1089,9 +1089,23 @@ impl Buffer {
         Ok(self.rope.try_line_to_byte(line_index)?)
     }
 
+    /// Returns the byte range of the given line, excluding its trailing newline (if any).
     pub fn line_to_byte_range(&self, line: usize) -> anyhow::Result<ByteRange> {
         let start = self.line_to_byte(line)?;
-        let end = self.line_to_byte(line + 1)?.saturating_sub(1).max(start);
+        let next_line_start = self.line_to_byte(line + 1)?;
+        // The last line has no trailing newline, so nothing should be cut off.
+        // Cutting off its last byte would split a multi-byte last character (see #1746).
+        let ends_with_newline = self
+            .rope
+            .get_line(line)
+            .and_then(|line| line.chars().last())
+            .is_some_and(|char| char == '\n');
+        let end = if ends_with_newline {
+            next_line_start.saturating_sub(1)
+        } else {
+            next_line_start
+        }
+        .max(start);
         assert!(start <= end);
         Ok(ByteRange::new(start..end))
     }
@@ -1494,6 +1508,28 @@ mod test_buffer {
     };
 
     use super::Buffer;
+
+    #[test]
+    fn line_to_byte_range_excludes_trailing_newline_only() -> anyhow::Result<()> {
+        let buffer = Buffer::new(None, "ab\ncd");
+        assert_eq!(buffer.line_to_byte_range(0)?.range(), &(0..2));
+        assert_eq!(buffer.line_to_byte_range(1)?.range(), &(3..5));
+        Ok(())
+    }
+
+    #[test]
+    fn line_range_to_byte_range_keeps_multibyte_last_char() -> anyhow::Result<()> {
+        // Regression test for #1746: the last line ends with a 3-byte zero-width space.
+        let text = "a\u{200B}b\u{200B}";
+        let buffer = Buffer::new(None, text);
+        let range = buffer.line_range_to_byte_range(&(0..1))?;
+        assert_eq!(range, 0..text.len());
+        assert_eq!(
+            buffer.rope().get_byte_slice(range).map(|s| s.to_string()),
+            Some(text.to_string())
+        );
+        Ok(())
+    }
 
     #[test]
     fn get_parent_lines_1() {
