@@ -49,14 +49,15 @@
 ] @keyword
 
 [
-  "endtrans"
-  "endblock"
-  "endwith"
-  "endfilter"
-  "endmacro"
-  "endcall"
-  "endset"
-  "endautoescape"
+  (endtrans_statement)
+  (endblock_statement)
+  (endwith_statement)
+  (endfilter_statement)
+  (endmacro_statement)
+  (endcall_statement)
+  (endset_statement)
+  (endautoescape_statement)
+  "required"
 ] @keyword
 
 (do_statement
@@ -74,9 +75,9 @@
 
 [
   "if"
-  "else"
-  "endif"
   "elif"
+  (else_statement)
+  (endif_statement)
 ] @keyword.conditional
 
 [
@@ -84,7 +85,7 @@
   "in"
   "continue"
   "break"
-  "endfor"
+  (endfor_statement)
 ] @keyword.repeat
 
 "call" @function.call
@@ -102,23 +103,9 @@
         (primary_expression
           (identifier) @variable.parameter)))))
 
-(expression
+(primary_expression
   "."
-  (expression
-    (binary_expression
-      .
-      (unary_expression
-        (primary_expression
-          (identifier) @variable.member)))))
-
-(expression
-  "."
-  (expression
-    (binary_expression
-      (binary_expression
-        (unary_expression
-          (primary_expression
-            (identifier) @variable.member))))))
+  (identifier) @variable.member)
 
 (assignment_expression
   "."
