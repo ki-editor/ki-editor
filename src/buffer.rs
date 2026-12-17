@@ -247,6 +247,15 @@ impl Buffer {
     }
 
     pub fn get_parent_lines(&self, line_index: usize) -> anyhow::Result<Vec<Line>> {
+        // A blank line has no node of its own, so it takes the parent lines of
+        // the next non-blank line, otherwise the parent lines would flicker
+        // when moving across blank lines within the same scope.
+        let line_index = self
+            .rope
+            .lines_at(line_index.min(self.rope.len_lines()))
+            .position(|line| line.chars().any(|c| !c.is_whitespace()))
+            .map(|offset| line_index + offset)
+            .unwrap_or(line_index);
         let line = self.get_line_by_line_index(line_index)?;
         let indentation = line.chars().take_while(|c| c.is_whitespace()).count();
         let char_index = self.line_to_char(line_index)? + indentation;
@@ -255,8 +264,8 @@ impl Buffer {
             false,
         )?;
         // `char_index` may fall in a byte range not covered by any specific
-        // leaf/statement node — e.g. a blank line sitting between two
-        // sibling statements. In that case `node` resolves to the nearest
+        // leaf/statement node — e.g. a line in the middle of a multi-line
+        // string. In that case `node` resolves to the nearest
         // enclosing (coarser) ancestor, whose start line is some other,
         // unrelated line (typically the block's first statement), not
         // `line_index`. Such a node does not represent `line_index`'s own
@@ -274,7 +283,11 @@ impl Buffer {
             node: Option<tree_sitter::Node>,
             lines: Vec<Line>,
         ) -> anyhow::Result<Vec<Line>> {
-            let Some(node) = node else { return Ok(lines) };
+            // The root node represents the whole file, not a scope, so its first
+            // line (e.g. a shebang) must not be recorded as a parent line.
+            let Some((node, parent)) = node.and_then(|node| Some((node, node.parent()?))) else {
+                return Ok(lines);
+            };
             let start_position = buffer.byte_to_position(node.start_byte())?;
 
             let Ok(line) = buffer.get_line_by_line_index(start_position.line) else {
@@ -288,7 +301,7 @@ impl Buffer {
                     content: line.to_string(),
                 }])
                 .collect_vec();
-            get_parent_lines(buffer, node.parent(), lines)
+            get_parent_lines(buffer, Some(parent), lines)
         }
         let parent_lines = get_parent_lines(self, node, Vec::new())?;
 
@@ -1633,6 +1646,57 @@ class ObservationSpecification(Base):
             .map(|line| line.content)
             .collect_vec();
         pretty_assertions::assert_eq!(blank_line_parent_lines, expected);
+    }
+
+    #[test]
+    /// Reproduces https://github.com/ki-editor/ki-editor/issues/1748
+    ///
+    /// The root node represents the whole file rather than a scope, so its
+    /// first line (e.g. a shebang) should never be a parent line.
+    fn get_parent_lines_should_exclude_root_node() {
+        let buffer = Buffer::new(
+            crate::config::from_extension("sh")
+                .unwrap()
+                .tree_sitter_language(),
+            "#!/bin/bash
+
+# comment
+
+if true; then
+
+  echo hello
+fi
+
+  # indented comment
+",
+        );
+        let actual = (0..buffer.len_lines())
+            .map(|line_index| {
+                buffer
+                    .get_parent_lines(line_index)
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|line| line.content)
+                    .collect_vec()
+            })
+            .collect_vec();
+        let none = Vec::<String>::new;
+        let inside_if = || ["if true; then".to_string()].to_vec();
+        let expected = [
+            none(),      // #!/bin/bash
+            none(),      // (blank)
+            none(),      // # comment
+            none(),      // (blank)
+            none(),      // if true; then
+            inside_if(), // (blank)
+            inside_if(), //   echo hello
+            none(),      // fi
+            none(),      // (blank)
+            none(),      //   # indented comment
+            none(),      // (end of file)
+        ]
+        .to_vec();
+        pretty_assertions::assert_eq!(actual, expected);
     }
 
     mod replace {
