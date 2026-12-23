@@ -3947,6 +3947,43 @@ fn main() {
 }
 
 #[test]
+fn test_indent_dedent_empty_line() -> anyhow::Result<()> {
+    let run = |initial: &'static str, indented: &'static str, inserted: &'static str| {
+        execute_test(move |s| {
+            Box::new([
+                App(OpenFile {
+                    path: s.main_rs(),
+                    owner: BufferOwner::User,
+                    focus: true,
+                }),
+                Editor(SetContent(initial.to_string())),
+                Editor(SetSelectionMode(IfCurrentNotFound::LookForward, Line)),
+                Editor(MoveSelection(Next)),
+                Expect(CurrentSelectedTexts(&[""])),
+                Expect(EditorCursorPosition(Position::new(1, 0))),
+                Editor(Indent),
+                Expect(CurrentComponentContent(indented)),
+                Expect(EditorCursorPosition(Position::new(1, 4))),
+                Editor(Dedent),
+                Expect(CurrentComponentContent(initial)),
+                Expect(EditorCursorPosition(Position::new(1, 0))),
+                Editor(Indent),
+                Editor(EnterInsertMode(Direction::Start)),
+                Editor(Insert("x".to_string())),
+                Expect(CurrentComponentContent(inserted)),
+            ])
+        })
+    };
+    run(
+        "first line\n\nsecond line",
+        "first line\n    \nsecond line",
+        "first line\n    x\nsecond line",
+    )?;
+    // The last line is empty and has no trailing newline
+    run("first line\n", "first line\n    ", "first line\n    x")
+}
+
+#[test]
 fn test_dedent_in_column_mode() -> anyhow::Result<()> {
     execute_test(|s| {
         Box::new([
@@ -5630,6 +5667,36 @@ fn toggle_line_comment() -> anyhow::Result<()> {
             Editor(ToggleLineComment),
             Expect(CurrentSelectedTexts(&["hello world"])),
             Expect(CurrentComponentContent("hello world")),
+        ])
+    })
+}
+
+#[test]
+fn toggle_line_comment_on_empty_line() -> anyhow::Result<()> {
+    execute_test(|s| {
+        Box::new([
+            App(OpenFile {
+                path: s.main_rs(),
+                owner: BufferOwner::User,
+                focus: true,
+            }),
+            Editor(SetContent("hello\n\nworld".to_string())),
+            Editor(SetSelectionMode(IfCurrentNotFound::LookForward, Line)),
+            Editor(MoveSelection(Next)),
+            Expect(CurrentSelectedTexts(&[""])),
+            Editor(ToggleLineComment),
+            Expect(CurrentComponentContent("hello\n// \nworld")),
+            Editor(ToggleLineComment),
+            Expect(CurrentComponentContent("hello\n\nworld")),
+            Editor(SetContent("hello\r\n\r\nworld".to_string())),
+            Editor(MoveSelection(Next)),
+            Editor(ToggleLineComment),
+            Expect(CurrentComponentContent("hello\r\n// \r\nworld")),
+            // An empty line in the middle of a selection should not be joined with the next line
+            Editor(SetContent("    hello\n\n    world".to_string())),
+            Editor(SelectAll),
+            Editor(ToggleLineComment),
+            Expect(CurrentComponentContent("//     hello\n// \n//     world")),
         ])
     })
 }
