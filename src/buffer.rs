@@ -1362,8 +1362,9 @@ impl Buffer {
     ) -> anyhow::Result<Range<usize>> {
         let start = self.char_to_line(range.start)?;
 
-        // We need to minus range.end by 1 because range.end is exclusive
-        let end = self.char_to_line(range.end - 1)? + 1;
+        // We need to minus range.end by 1 because range.end is exclusive.
+        // An empty range (e.g. an empty line) still belongs to the line of range.start.
+        let end = self.char_to_line(range.end - 1)?.max(start) + 1;
         Ok(start..end)
     }
 

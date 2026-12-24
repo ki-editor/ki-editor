@@ -4077,8 +4077,11 @@ impl Editor {
                     let content = self.buffer().slice(&linewise_range)?;
                     let modified_lines = content
                         .lines()
-                        .filter(|line| line.len_chars() > 0)
-                        .map(|line| {
+                        .enumerate()
+                        // Skip the empty line yielded after a trailing newline,
+                        // but keep the first line, as the last line of a file can be empty
+                        .filter(|(index, line)| *index == 0 || line.len_chars() > 0)
+                        .map(|(_, line)| {
                             (
                                 indentation.len_chars() as isize,
                                 format!("{indentation}{line}"),
@@ -4589,7 +4592,13 @@ impl Editor {
 
                     let common_indentation_count = lines
                         .iter()
-                        .map(|line| line.chars().take_while(|char| char.is_whitespace()).count())
+                        .map(|line| {
+                            line.chars()
+                                .take_while(|char| {
+                                    char.is_whitespace() && !matches!(char, '\r' | '\n')
+                                })
+                                .count()
+                        })
                         .min()
                         .unwrap_or(0);
 
