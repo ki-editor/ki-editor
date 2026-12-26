@@ -1352,6 +1352,9 @@ impl LspServerProcess {
     }
 
     fn text_document_did_save(&mut self, file_path: AbsolutePath) -> Result<(), anyhow::Error> {
+        if !self.has_capability(supports_did_save) {
+            return Ok(());
+        }
         self.send_notification::<lsp_notification!("textDocument/didSave")>(
             DidSaveTextDocumentParams {
                 text_document: path_buf_to_text_document_identifier(file_path)?,
@@ -1882,6 +1885,20 @@ impl LspServerProcess {
     }
 }
 
+/// A bare `TextDocumentSyncKind` other than `None` implies support for `textDocument/didSave`,
+/// whereas `TextDocumentSyncOptions` must explicitly opt in through `save`.
+fn supports_did_save(capabilities: &ServerCapabilities) -> bool {
+    match &capabilities.text_document_sync {
+        Some(TextDocumentSyncCapability::Kind(kind)) => *kind != TextDocumentSyncKind::NONE,
+        Some(TextDocumentSyncCapability::Options(options)) => match &options.save {
+            Some(TextDocumentSyncSaveOptions::Supported(supported)) => *supported,
+            Some(TextDocumentSyncSaveOptions::SaveOptions(_)) => true,
+            None => false,
+        },
+        None => false,
+    }
+}
+
 fn path_buf_to_url(path: AbsolutePath) -> Result<Url, anyhow::Error> {
     Url::from_file_path(path.display_absolute())
         .map_err(|err| anyhow::anyhow!("Failed to convert path to URL: {err:?}"))
@@ -2044,5 +2061,90 @@ mod test_lsp_server_process {
             "Listen loop didn't escape after max errors"
         );
         Ok(())
+    }
+
+    /// Returns everything written to the server's stdin when a file is saved
+    fn sent_on_save(
+        text_document_sync: Option<TextDocumentSyncCapability>,
+    ) -> anyhow::Result<String> {
+        let (app_sender, _app_receiver) = crossbeam_channel::unbounded();
+        let (sender, _receiver) = mpsc::channel();
+
+        // `cat` echoes whatever the server would have received
+        let mut process = Command::new("cat")
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .spawn()?;
+        let stdin = process.stdin.take();
+        let mut stdout = process.stdout.take().unwrap();
+
+        let mut lsp_process = LspServerProcess {
+            language: Language::default(),
+            stdin,
+            stdout: None,
+            stderr: None,
+            child: process,
+            shutting_down: Arc::new(AtomicBool::new(false)),
+            server_capabilities: Some(ServerCapabilities {
+                text_document_sync,
+                ..Default::default()
+            }),
+            current_working_directory: std::env::current_dir()?.try_into()?,
+            next_request_id: 0,
+            pending_response_requests: HashMap::new(),
+            pending_call_hierarchy_directions: HashMap::new(),
+            app_message_sender: app_sender,
+            sender,
+            progress_notification_manager: ProgressNotificationManager::new(
+                "nothing".to_string(),
+                Callback::new(Arc::new(|_| {})),
+            ),
+        };
+
+        lsp_process.handle_from_editor(&FromEditor::TextDocumentDidSave {
+            file_path: std::env::current_dir()?.try_into()?,
+        });
+        lsp_process.stdin = None;
+
+        let mut sent = String::new();
+        stdout.read_to_string(&mut sent)?;
+        lsp_process.child.wait()?;
+        Ok(sent)
+    }
+
+    #[test]
+    fn did_save_should_only_be_sent_if_server_supports_it() -> anyhow::Result<()> {
+        let options = |save| {
+            Some(TextDocumentSyncCapability::Options(
+                TextDocumentSyncOptions {
+                    open_close: Some(true),
+                    change: Some(TextDocumentSyncKind::INCREMENTAL),
+                    save,
+                    ..Default::default()
+                },
+            ))
+        };
+        let kind = |kind| Some(TextDocumentSyncCapability::Kind(kind));
+
+        [
+            (None, false),
+            (options(None), false),
+            (options(Some(false.into())), false),
+            (options(Some(true.into())), true),
+            (options(Some(SaveOptions::default().into())), true),
+            (kind(TextDocumentSyncKind::NONE), false),
+            (kind(TextDocumentSyncKind::FULL), true),
+            (kind(TextDocumentSyncKind::INCREMENTAL), true),
+        ]
+        .into_iter()
+        .try_for_each(|(text_document_sync, expected)| {
+            let sent = sent_on_save(text_document_sync.clone())?;
+            assert_eq!(
+                sent.contains("textDocument/didSave"),
+                expected,
+                "{text_document_sync:?}"
+            );
+            Ok(())
+        })
     }
 }
