@@ -1611,7 +1611,10 @@ impl Editor {
 
                     let line_char_index = self.buffer().line_to_char(line_index)?;
 
-                    let indentation = line.chars().take_while(|c| c.is_whitespace()).join("");
+                    let indentation = line
+                        .chars()
+                        .take_while(|c| c.is_whitespace() && *c != '\n')
+                        .join("");
 
                     let insert_position = match direction {
                         Direction::Start => line_char_index,

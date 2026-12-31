@@ -7081,6 +7081,29 @@ fn handle_repeated_arrow_keys_in_insert_mode() -> anyhow::Result<()> {
     })
 }
 
+#[test]
+fn open_vertically_on_blank_line_should_keep_indentation() -> anyhow::Result<()> {
+    fn run_test(direction: Direction, expected: &'static str) -> anyhow::Result<()> {
+        execute_test(move |s| {
+            Box::new([
+                App(OpenFile {
+                    path: s.main_rs(),
+                    owner: BufferOwner::User,
+                    focus: true,
+                }),
+                Editor(SetContent("[\n    foo\n];".to_string())),
+                Editor(MatchLiteral("foo".to_owned())),
+                Editor(OpenVertically(direction.clone())),
+                Editor(OpenVertically(direction.clone())),
+                Editor(Insert("x".to_owned())),
+                Expect(CurrentComponentContent(expected)),
+            ])
+        })
+    }
+    run_test(Direction::End, "[\n    foo\n    \n    x\n];")?;
+    run_test(Direction::Start, "[\n    x\n    \n    foo\n];")
+}
+
 #[serial]
 #[test]
 fn paste_vertically() -> anyhow::Result<()> {
