@@ -5,7 +5,7 @@ use notify::{event::ModifyKind, Event, EventKind, RecursiveMode, Result, Watcher
 
 use shared::absolute_path::AbsolutePath;
 use std::{
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::{
         mpsc::{self, Sender},
         Arc,
@@ -117,6 +117,7 @@ pub fn watch_file_changes(
                         state.expanded_folders = paths;
                     }
                     FileWatcherInput::FileWatcherEvent(file_watcher_event) => {
+                        let file_watcher_event = file_watcher_event.resolve_atomic_save();
                         // Only send events for path that are opened
                         if state.should_send(&file_watcher_event) {
                             let _ = app_message_sender
@@ -204,4 +205,34 @@ pub enum FileWatcherEvent {
         source: PathBuf,
         destination: AbsolutePath,
     },
+}
+
+impl FileWatcherEvent {
+    /// Some programs (e.g. Visual Studio) save a file by renaming the original file to a
+    /// temporary backup, then putting the new content at the original path.
+    ///
+    /// So, if the source of a rename exists again by the time the (debounced) event arrives,
+    /// the file was modified rather than renamed.
+    fn resolve_atomic_save(self) -> Self {
+        match self {
+            FileWatcherEvent::PathRenamed {
+                source,
+                destination,
+            } if source.is_file() && !is_same_file(&source, destination.to_path_buf()) => {
+                AbsolutePath::try_from(source.clone())
+                    .map(FileWatcherEvent::ContentModified)
+                    .unwrap_or(FileWatcherEvent::PathRenamed {
+                        source,
+                        destination,
+                    })
+            }
+            event => event,
+        }
+    }
+}
+
+/// On case-insensitive filesystems, the source still "exists" after a case-only rename
+/// (e.g. `foo.rs` to `Foo.rs`), as both paths refer to the same file.
+fn is_same_file(a: &Path, b: &Path) -> bool {
+    matches!((a.canonicalize(), b.canonicalize()), (Ok(a), Ok(b)) if a == b)
 }

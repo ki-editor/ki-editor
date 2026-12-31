@@ -365,3 +365,40 @@ fn path_rename_should_update_active_buffer() -> Result<(), anyhow::Error> {
         ])
     })
 }
+
+/// Some programs (e.g. Visual Studio) save a file by renaming the original file to a
+/// temporary backup, then putting the new content at the original path.
+#[test]
+fn atomic_save_by_other_program_should_reload_buffer_without_changing_its_path(
+) -> Result<(), anyhow::Error> {
+    execute_file_watcher_test(|s| {
+        let main_rs = s.main_rs();
+        Box::new([
+            App(OpenFile {
+                path: s.main_rs(),
+                owner: BufferOwner::User,
+                focus: true,
+            }),
+            WaitForDuration(Duration::from_secs(2)),
+            Shell(
+                "bash",
+                [
+                    "-c".to_string(),
+                    // The delay ensures that the watcher observes the moment
+                    // where the original path does not exist
+                    format!(
+                        "mv {path} {path}~RF1.TMP && sleep 0.3 && echo 'external changes' > {path}",
+                        path = s.main_rs().display_absolute(),
+                    ),
+                ]
+                .to_vec(),
+            ),
+            WaitForDuration(Duration::from_secs(2)),
+            WaitForAppMessage(regex!("FileWatcherEvent.*(ContentModified|PathRenamed)")),
+            ExpectLater(Box::new(move || {
+                CurrentComponentPath(Some(main_rs.clone()))
+            })),
+            Expect(CurrentComponentContentMatches(regex!("external changes"))),
+        ])
+    })
+}
