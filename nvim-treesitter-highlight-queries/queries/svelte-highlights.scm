@@ -1,7 +1,5 @@
 ; inherits: html
 
-(raw_text) @none
-
 [
   "as"
   "key"
@@ -10,7 +8,7 @@
   "render"
 ] @keyword
 
-"const" @keyword.modifier
+"const" @keyword
 
 [
   "if"

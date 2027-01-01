@@ -30,18 +30,13 @@
   ".*"
   ","
   "[*]"
+  "=>"
 ] @punctuation.delimiter
 
 [
   (ellipsis)
   "?"
-  "=>"
 ] @punctuation.special
-
-[
-  ":"
-  "="
-] @none
 
 [
   "for"
@@ -61,10 +56,9 @@
   (template_literal) ; non-interpolation/directive content
 ] @string
 
-[
-  (heredoc_identifier) ; END
-  (heredoc_start) ; << or <<-
-] @punctuation.delimiter
+(heredoc_identifier) @label ; END
+
+(heredoc_start) @punctuation.delimiter ; << or <<-
 
 [
   (template_interpolation_start) ; ${

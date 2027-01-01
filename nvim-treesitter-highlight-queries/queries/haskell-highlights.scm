@@ -48,6 +48,9 @@
 [
   ","
   ";"
+  "->"
+  "=>"
+  "::"
 ] @punctuation.delimiter
 
 ; ----------------------------------------------------------------------------
@@ -70,7 +73,6 @@
 [
   "import"
   "qualified"
-  "module"
 ] @keyword.import
 
 [
@@ -81,9 +83,6 @@
   ".."
   "="
   "|"
-  "::"
-  "=>"
-  "->"
   "<-"
   "\\"
   "`"
@@ -99,13 +98,9 @@
   "where"
   "let"
   "in"
-  "class"
   "instance"
   "pattern"
-  "data"
-  "newtype"
   "family"
-  "type"
   "as"
   "hiding"
   "deriving"
@@ -119,6 +114,14 @@
   "infixl"
   "infixr"
 ] @keyword
+
+[
+  "class"
+  "data"
+  "newtype"
+  "type"
+  "module"
+] @keyword.type
 
 ; ----------------------------------------------------------------------------
 ; Functions and variables

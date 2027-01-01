@@ -49,6 +49,9 @@
   ")"
   "["
   "]"
+] @punctuation.bracket
+
+[
   "{%"
   "%}"
   "-%}"
@@ -57,7 +60,7 @@
   "{{"
   "-}}"
   "{{-"
-] @punctuation.bracket
+] @punctuation.special
 
 ; Tags
 ;-----------
@@ -81,6 +84,8 @@
   "include"
   "import"
   "extends"
+  "ignore"
+  "missing"
 ] @keyword.import
 
 [
@@ -94,7 +99,7 @@
 [
   "break"
   "continue"
-] @keyword.return
+] @keyword.repeat
 
 [
   "set"

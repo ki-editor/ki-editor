@@ -27,8 +27,9 @@
   (typed_num)
 ] @number
 
+(bool) @boolean
+
 [
-  (bool)
   (bytes)
   (address)
 ] @constant.builtin
@@ -102,11 +103,11 @@
   ","
   ":"
   ";"
+  "->"
 ] @punctuation.delimiter
 
 [
   "="
-  "->"
   (op_byte_vec_add)
   (op_add)
   (op_sub)

@@ -59,12 +59,12 @@
   (identifier) @attribute)
 
 (call_expr
-  function: (identifier) @function)
+  function: (identifier) @function.call)
 
 (call_expr
   function: (selector_expr
     (select_suffix
-      (identifier) @function)))
+      (identifier) @function.call)))
 
 (integer) @number
 
@@ -125,6 +125,7 @@
   "?."
   "?:"
   "?"
+  "->"
 ] @punctuation.delimiter
 
 (interpolation
@@ -163,7 +164,6 @@
   ">>="
   "&="
   "^="
-  "->"
 ] @operator
 
 "@" @attribute

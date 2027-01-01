@@ -1,10 +1,11 @@
 [
   "replace"
   "go"
-  "use"
 ] @keyword
 
-"=>" @operator
+"use" @keyword.import
+
+"=>" @punctuation.delimiter
 
 (comment) @comment @spell
 

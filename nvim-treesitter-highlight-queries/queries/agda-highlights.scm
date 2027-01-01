@@ -52,8 +52,6 @@
   "data"
   "rewrite"
   "postulate"
-  "public"
-  "private"
   "tactic"
   "Prop"
   "quote"
@@ -62,17 +60,24 @@
   "in"
   "hiding"
   "constructor"
-  "abstract"
   "let"
   "field"
   "mutual"
-  "module"
   "infix"
   "infixl"
   "infixr"
 ] @keyword
 
-"record" @keyword.type
+[
+  "abstract"
+  "private"
+  "public"
+] @keyword.modifier
+
+[
+  "record"
+  "module"
+] @keyword.type
 
 ;(expr
 ;	f_name: (atom) @function)

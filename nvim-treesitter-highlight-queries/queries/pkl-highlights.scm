@@ -31,15 +31,23 @@
   "%"
   "|>"
   "..."
+  "...?"
+  "!!"
   "|"
-  "->"
 ] @operator
+
+(memberPredicate
+  [
+    "[["
+    "]]"
+  ] @punctuation.bracket)
 
 [
   ","
   ":"
   "."
   "?."
+  "->"
 ] @punctuation.delimiter
 
 [
@@ -98,7 +106,12 @@
   (mlStringLiteralExpr)
 ] @string
 
-(escapeSequence) @string.escape
+[
+  (escapeSequence)
+  (mlStringContinuation)
+] @string.escape
+
+(thisType) @type.builtin
 
 (intLiteralExpr) @number
 
@@ -130,20 +143,19 @@
 
 ; Keywords
 [
-  "abstract"
-  "external"
-  "for"
-  "is"
   "let"
-  "new"
   "out"
 ] @keyword
+
+"for" @keyword.repeat
 
 "function" @keyword.function
 
 [
   "as"
   "in"
+  "is"
+  "new"
 ] @keyword.operator
 
 [
@@ -165,7 +177,11 @@
   "else"
 ] @keyword.conditional
 
-(modifier) @keyword.modifier
+[
+  (modifier)
+  "abstract"
+  "external"
+] @keyword.modifier
 
 (importExpr
   [

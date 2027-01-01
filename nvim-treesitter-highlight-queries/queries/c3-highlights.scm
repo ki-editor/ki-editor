@@ -15,6 +15,8 @@
   ","
   ":"
   "::"
+  "=>"
+  "."
 ] @punctuation.delimiter
 
 ; Constant
@@ -75,16 +77,18 @@
   "alias"
   "asm"
   "attrdef"
-  "catch"
+  "attrmacro"
   "defer"
-  "try"
   "var"
 ] @keyword
 
 [
-  "$alignof"
+  "catch"
+  "try"
+] @keyword.exception
+
+[
   "$assert"
-  "$assignable"
   "$case"
   "$default"
   "$defined"
@@ -96,31 +100,21 @@
   "$endif"
   "$endswitch"
   "$eval"
-  "$evaltype"
   "$error"
   "$exec"
-  "$extnameof"
+  "$expand"
+  "$feat"
   "$feature"
   "$for"
   "$foreach"
   "$if"
   "$include"
-  "$is_const"
-  "$kindof"
-  "$nameof"
-  "$offsetof"
-  "$qnameof"
-  "$sizeof"
+  "$reflect"
   "$stringify"
   "$switch"
-  "$typefrom"
-  "$typeof"
-  "$vacount"
-  "$vatype"
-  "$vaconst"
+  "$Typefrom"
+  "$Typeof"
   "$vaarg"
-  "$vaexpr"
-  "$vasplat"
 ] @keyword.directive
 
 "assert" @keyword.debug
@@ -131,20 +125,26 @@
 
 "return" @keyword.return
 
-[
-  "import"
-  "module"
-] @keyword.import
+"import" @keyword.import
 
 [
   "bitstruct"
+  "cenum"
+  "constdef"
+  "constset"
+  "distinct"
   "enum"
+  "excuse"
   "faultdef"
+  "faultset"
   "interface"
   "struct"
   "typedef"
   "union"
+  "module"
 ] @keyword.type
+
+"lengthof" @keyword.operator
 
 [
   "case"
@@ -173,6 +173,9 @@
   "tlocal"
 ] @keyword.modifier
 
+(const_declaration
+  "const" @keyword)
+
 ; Operator (from `c3c --list-operators`)
 [
   "&"
@@ -183,7 +186,6 @@
   "="
   ">"
   "/"
-  "."
   "<"
   "-"
   "%"
@@ -200,7 +202,6 @@
   "?:"
   "=="
   ">="
-  "=>"
   "<="
   "-="
   "--"

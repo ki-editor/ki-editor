@@ -14,9 +14,7 @@
 "nil" @constant.builtin
 
 [
-  "use"
   "as"
-  "module"
   "def"
   "attr_reader"
   "attr_writer"
@@ -25,10 +23,13 @@
   "alias"
 ] @keyword
 
+"use" @keyword.import
+
 [
   "interface"
   "type"
   "class"
+  "module"
 ] @keyword.type
 
 (class_decl
@@ -49,6 +50,10 @@
 (visibility) @keyword.modifier
 
 (comment) @comment @spell
+
+(inline_prefix) @comment
+
+(inline_doc_comment) @comment.documentation @spell
 
 (method_member
   (method_name
@@ -145,7 +150,6 @@
 ; Operators
 [
   "="
-  "->"
   "<"
   "**"
   "*"
@@ -172,6 +176,7 @@
   ","
   "."
   ":"
+  "->"
 ] @punctuation.delimiter
 
 ; RBS Inline syntax

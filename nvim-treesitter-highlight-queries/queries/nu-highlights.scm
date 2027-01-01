@@ -25,10 +25,9 @@
   "error"
 ] @keyword.exception
 
-[
-  "module"
-  "use"
-] @keyword.import
+"use" @keyword.import
+
+"module" @keyword.type
 
 [
   "alias"
@@ -126,7 +125,6 @@ file_path: (val_string) @variable.parameter
   ".."
   "..="
   "..<"
-  "=>"
   "|"
   "o>"
   "out>"
@@ -177,6 +175,7 @@ file_path: (val_string) @variable.parameter
   ","
   ";"
   ":"
+  "=>"
 ] @punctuation.delimiter
 
 (param_long_flag
@@ -329,7 +328,7 @@ key: (identifier) @property
     "in" @variable.parameter.builtin
     "nu" @module
     "env" @constant
-  ]) @none
+  ])
 
 ; ---
 ; types

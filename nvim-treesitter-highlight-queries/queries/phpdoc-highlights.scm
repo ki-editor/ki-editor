@@ -24,19 +24,13 @@
   (variable_name) @variable.parameter)
 
 [
-  (array_type)
   (primitive_type)
   (named_type)
   (optional_type)
 ] @type
 
-(union_type
-  [
-    (array_type)
-    (primitive_type)
-    (named_type)
-    (optional_type)
-  ] @type)
+(array_type
+  "array" @type)
 
 (union_type) @nospell
 
@@ -44,13 +38,7 @@
 
 (tag
   (description
-    (text) @none @spell))
-
-(tag
-  [
-    (author_name)
-    (version)
-  ] @none)
+    (text) @spell))
 
 (tag
   (email_address) @string.special.url)

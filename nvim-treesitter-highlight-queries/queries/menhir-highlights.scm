@@ -10,6 +10,7 @@
   "%public"
   "%inline"
   "%prec"
+  "%merge"
 ] @keyword
 
 "%on_error_reduce" @keyword.exception
@@ -63,8 +64,6 @@
 (uid) @constant
 
 (ocaml_type) @type
-
-(ocaml) @none
 
 [
   (comment)

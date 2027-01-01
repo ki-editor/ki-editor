@@ -15,10 +15,9 @@
   (#lua-match? @comment.documentation "^[%%][%%]"))
 
 ; keyword
-[
-  "fun"
-  "div"
-] @keyword
+"div" @keyword.operator
+
+"fun" @keyword.function
 
 ; bracket
 [
@@ -50,8 +49,6 @@
   ; "-"
   "+"
   "="
-  "->"
-  "=>"
   "|"
   "?="
 ] @operator
@@ -60,6 +57,8 @@
   ","
   "."
   ";"
+  "->"
+  "=>"
 ] @punctuation.delimiter
 
 ; conditional
@@ -101,7 +100,11 @@
 
 (pp_include_lib) @keyword.import
 
-(export_attribute) @keyword.import
+[
+  (export_attribute)
+  (export_record_attribute)
+  (import_record_attribute)
+] @keyword.import
 
 (export_type_attribute) @type.definition
 
@@ -120,7 +123,20 @@
     name: _ @attribute)) @attribute
 
 ; Records
-(record_expr) @type
+[
+  (record_expr)
+  (qualified_record_expr)
+  (anon_record_expr)
+] @type
+
+[
+  (qualified_record_field_expr)
+  (anon_record_field_expr)
+] @type
+
+(qualified_record_name
+  module: _ @module
+  name: _ @type) @type
 
 (record_field_expr
   _ @variable.member) @type

@@ -1,12 +1,13 @@
 ; basic keywords
 [
-  "assert"
   "in"
   "inherit"
   "let"
   "rec"
   "with"
 ] @keyword
+
+"assert" @keyword.debug
 
 ; if/then/else
 [
@@ -94,7 +95,7 @@
 (interpolation
   "${" @punctuation.special
   (_)
-  "}" @punctuation.special) @none
+  "}" @punctuation.special)
 
 (select_expression
   expression: (_) @_expr

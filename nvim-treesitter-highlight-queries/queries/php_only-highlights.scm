@@ -5,6 +5,7 @@
   "instanceof"
   "or"
   "xor"
+  "new"
 ] @keyword.operator
 
 [
@@ -24,9 +25,14 @@
   "implements"
   "insteadof"
   "print"
-  "new"
   "unset"
 ] @keyword
+
+(default_statement
+  "default" @keyword.conditional)
+
+(match_default_expression
+  "default" @keyword.conditional)
 
 [
   "enum"
@@ -63,7 +69,6 @@
   "if"
   "switch"
   "match"
-  "??"
 ] @keyword.conditional
 
 [
@@ -98,6 +103,10 @@
   ";"
   ":"
   "\\"
+  "->"
+  "?->"
+  "=>"
+  "::"
 ] @punctuation.delimiter
 
 [
@@ -128,15 +137,13 @@
   "<<"
   ">>"
   "<<<"
-  "->"
-  "?->"
-  "=>"
   "<"
   "<="
   ">="
   ">"
   "<>"
   "<=>"
+  "|>"
   "=="
   "!="
   "==="
@@ -156,11 +163,11 @@
   "^="
   "<<="
   ">>="
+  "??"
   "??="
   "--"
   "++"
   "@"
-  "::"
 ] @operator
 
 ; Variables
@@ -168,7 +175,7 @@
 
 ; Constants
 ((name) @constant
-  (#lua-match? @constant "^_?[A-Z][A-Z%d_]*$"))
+  (#lua-match? @constant "^_*[A-Z][A-Z%d_]+$"))
 
 ((name) @constant.builtin
   (#lua-match? @constant.builtin "^__[A-Z][A-Z%d_]+__$"))
@@ -478,3 +485,8 @@
 
 (visibility_modifier
   (operation) @label)
+
+[
+  (argument_placeholder)
+  (variadic_placeholder)
+] @character.special

@@ -1,12 +1,15 @@
 [
   "group_uniforms"
-  "uniform"
   "const"
-  "varying"
   "discard"
   "render_mode"
   "shader_type"
 ] @keyword
+
+[
+  "uniform"
+  "varying"
+] @keyword.modifier
 
 (scope) @keyword
 
@@ -127,11 +130,14 @@
   (shader_type) @keyword
   (#any-of? @keyword "spatial" "canvas_item" "particle" "sky" "fog"))
 
+; The render mode statement must directly follow the shader type: without the anchor, the
+; match keeps the shader type captured (and all later captures waiting) until the file ends.
 ; spatial
 (source_file
   (shader_type_statement
     (shader_type) @_shader_type)
   (#eq? @_shader_type "spatial")
+  .
   (render_mode_statement
     (render_mode) @keyword)
   (#any-of? @keyword
@@ -149,6 +155,7 @@
   (shader_type_statement
     (shader_type) @_shader_type)
   (#eq? @_shader_type "canvas_item")
+  .
   (render_mode_statement
     (render_mode) @keyword)
   (#any-of? @keyword
@@ -160,6 +167,7 @@
   (shader_type_statement
     (shader_type) @_shader_type)
   (#eq? @_shader_type "particle")
+  .
   (render_mode_statement
     (render_mode) @keyword)
   (#any-of? @keyword "keep_data" "disable_force" "disable_velocity" "collision_use_scale"))
@@ -169,6 +177,7 @@
   (shader_type_statement
     (shader_type) @_shader_type)
   (#eq? @_shader_type "sky")
+  .
   (render_mode_statement
     (render_mode) @keyword)
   (#any-of? @keyword "use_half_res_pass" "use_quarter_res_pass" "disable_fog"))
@@ -248,7 +257,7 @@
 
 ; assume all uppercase variables as constants
 ((identifier) @constant
-  (#lua-match? @constant "^[A-Z][A-Z0-9_]+$"))
+  (#lua-match? @constant "^_*[A-Z][A-Z%d_]+$"))
 
 ((identifier) @constant.builtin
   (#any-of? @constant.builtin

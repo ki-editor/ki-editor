@@ -5,8 +5,6 @@
 ((variable) @variable.builtin
   (#eq? @variable.builtin "$this"))
 
-(braced_expression) @none
-
 (scoped_identifier
   (qualified_identifier
     (identifier) @type))
@@ -35,6 +33,7 @@
   "type"
   "interface"
   "namespace"
+  "newtype"
 ] @keyword.type
 
 [
@@ -54,7 +53,6 @@
   "new"
   "print"
   "echo"
-  "newtype"
   "clone"
   "as"
 ] @keyword.operator
@@ -157,7 +155,6 @@
   "<=>"
   "<<"
   ">>"
-  "->"
   "+"
   "-"
   "."
@@ -169,7 +166,6 @@
   "--"
   "!"
   "?:"
-  "=>"
   ; type modifiers
   "@"
   "?"
@@ -307,6 +303,8 @@
   "::"
   ":"
   ","
+  "->"
+  "=>"
 ] @punctuation.delimiter
 
 (qualified_identifier

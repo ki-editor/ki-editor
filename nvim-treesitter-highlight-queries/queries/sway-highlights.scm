@@ -51,8 +51,6 @@
 [
   "*"
   "'"
-  "->"
-  "=>"
   "<="
   "="
   "=="
@@ -99,7 +97,7 @@
 [
   (line_comment)
   (block_comment)
-] @comment
+] @comment @spell
 
 ; ---
 ; Extraneous
@@ -130,6 +128,8 @@
   "."
   ";"
   ","
+  "->"
+  "=>"
 ] @punctuation.delimiter
 
 [
@@ -195,11 +195,13 @@
   "else"
 ] @keyword.conditional
 
-"while" @keyword.repeat
-
 [
+  "while"
   "break"
   "continue"
+] @keyword.repeat
+
+[
   "return"
   "yield"
 ] @keyword.return
@@ -222,13 +224,13 @@
   "abi"
   "impl"
   "where"
-  "trait"
   "for"
   "let"
   "contract"
   "script"
   "predicate"
   "library"
+  "const"
 ] @keyword
 
 [
@@ -237,6 +239,7 @@
   "storage"
   "configurable"
   "type"
+  "trait"
 ] @keyword.type
 
 [
@@ -246,7 +249,6 @@
 
 [
   (mutable_specifier)
-  "const"
   "ref"
   "deref"
   "move"
@@ -263,7 +265,7 @@
 ; Guess Other Types
 ; -------
 ((identifier) @constant
-  (#lua-match? @constant "^[A-Z][A-Z%d_]*$"))
+  (#lua-match? @constant "^_*[A-Z][A-Z%d_]+$"))
 
 ; ---
 ; PascalCase identifiers in call_expressions (e.g. `Ok()`)

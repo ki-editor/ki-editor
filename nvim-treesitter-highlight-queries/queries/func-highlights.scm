@@ -17,11 +17,13 @@
 [
   "asm"
   "impure"
-  "inline"
   "inline_ref"
   "method_id"
-  "type"
+  "const"
+  "global"
 ] @keyword
+
+"type" @keyword.type
 
 "return" @keyword.return
 
@@ -51,9 +53,8 @@
 
 ; Qualifiers
 [
-  "const"
-  "global"
   (var)
+  "inline"
 ] @keyword.modifier
 
 ; Variables

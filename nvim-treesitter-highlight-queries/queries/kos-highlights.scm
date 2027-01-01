@@ -59,14 +59,12 @@
 [
   "constructor"
   "fun"
-  "=>"
 ] @keyword.function
 
 "_" @character.special
 
 [
   (line)
-  "assert"
   ;"async"
   "const"
   "do"
@@ -74,12 +72,15 @@
   (fallthrough_statement)
   ;"get"
   ;"match"
-  "public"
   ;"set"
   ;"static"
   "var"
   "with"
 ] @keyword
+
+"assert" @keyword.debug
+
+"public" @keyword.modifier
 
 [
   (this)
@@ -116,6 +117,7 @@
   ":"
   "."
   ","
+  "=>"
 ] @punctuation.delimiter
 
 [

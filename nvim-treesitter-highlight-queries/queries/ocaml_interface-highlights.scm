@@ -16,6 +16,10 @@
   (class_name)
   (class_type_name)
   (type_constructor)
+  (block_access_type)
+  (mode)
+  (modality)
+  (kind_name)
 ] @type
 
 [
@@ -121,31 +125,37 @@
 [
   "and"
   "as"
-  "assert"
   "begin"
+  "borrow_"
   "constraint"
   "end"
+  "exclave_"
   "external"
+  "global_"
   "in"
   "inherit"
   "initializer"
+  "kind_"
+  "kind_of_"
   "let"
-  "match"
-  "method"
-  "module"
-  "new"
+  "local_"
   "of"
   "sig"
+  "stack_"
   "val"
-  "when"
   "with"
 ] @keyword
+
+"assert" @keyword.debug
+
+"new" @keyword.operator
 
 [
   "object"
   "class"
   "struct"
   "type"
+  "module"
 ] @keyword.type
 
 [
@@ -161,12 +171,15 @@
   "fun"
   "function"
   "functor"
+  "method"
 ] @keyword.function
 
 [
   "if"
   "then"
   "else"
+  "match"
+  "when"
 ] @keyword.conditional
 
 [
@@ -245,6 +258,10 @@
   "|]"
   "[<"
   "[>"
+  "[:"
+  ":]"
+  "#("
+  "#{"
 ] @punctuation.bracket
 
 (object_type
@@ -267,12 +284,13 @@
   "!"
   ">"
   "&"
-  "->"
   ";;"
   ":>"
   "+="
   ":="
   ".."
+  ".#"
+  "->"
 ] @punctuation.delimiter
 
 (range_pattern

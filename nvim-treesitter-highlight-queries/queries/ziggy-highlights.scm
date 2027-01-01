@@ -1,29 +1,26 @@
 [
   (true)
   (false)
-] @constant.builtin
+] @boolean
 
 (null) @constant.builtin
 
-[
-  (integer)
-  (float)
-] @number
+(number) @number
 
 (struct_field
-  key: (_) @keyword)
+  key: (_) @property)
 
-(struct
-  name: (_) @type)
+(enum) @constant
 
-(tag) @function
+(union
+  (enum) @function)
 
 [
   (string)
   (line_string)*
 ] @string
 
-(comment) @comment
+(comment) @comment @spell
 
 (escape_sequence) @string.escape
 
@@ -37,5 +34,3 @@
   "("
   ")"
 ] @punctuation.bracket
-
-(top_comment) @comment

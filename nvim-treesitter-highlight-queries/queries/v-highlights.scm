@@ -1,15 +1,11 @@
 (shebang) @keyword.directive
 
 ; Includes
-[
-  "import"
-  "module"
-] @keyword.import
+"import" @keyword.import
 
 ; Keywords
 [
   "asm"
-  "assert"
   "const"
   "defer"
   "goto"
@@ -17,12 +13,15 @@
   "unsafe"
 ] @keyword
 
+"assert" @keyword.debug
+
 [
   "enum"
   "union"
   "struct"
   "interface"
   "type"
+  "module"
 ] @keyword.type
 
 [
@@ -58,7 +57,6 @@
   "__global"
   "shared"
   "static"
-  "const"
 ] @keyword.modifier
 
 [
@@ -93,8 +91,6 @@
 ] @boolean
 
 (interpreted_string_literal) @string
-
-(string_interpolation) @none
 
 ; Types
 (struct_declaration
@@ -270,7 +266,7 @@
 
 (string_interpolation
   (interpolation_opening) @punctuation.bracket
-  (interpolation_expression) @none
+  (interpolation_expression)
   (interpolation_closing) @punctuation.bracket)
 
 (escape_sequence) @string.escape

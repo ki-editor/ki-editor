@@ -67,12 +67,10 @@
 ; Operators
 [
   "="
-  "=>"
   ":=>"
   "/"
   "|"
   "\\"
-  "->"
   "^"
 ] @operator
 
@@ -98,12 +96,12 @@
 (option_name) @constant.builtin
 
 ((option_name) @constant.macro
-  (#match? @constant.macro "^YY"))
+  (#lua-match? @constant.macro "^YY"))
 
 (field_expression
   argument: (identifier) @variable)
 
-(field_identifier) @property
+(field_identifier) @variable.member
 
 ; Literals
 (regex) @string.regexp
@@ -141,14 +139,14 @@
 (set_header
   value: (dstring) @string.special)
 
-(host_lang) @none
-
 ; Punctuation
 [
   ":"
   ";"
   ","
   "-"
+  "->"
+  "=>"
 ] @punctuation.delimiter
 
 [
