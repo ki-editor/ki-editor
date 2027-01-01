@@ -1,5 +1,8 @@
 ; Imports
-(missing_import) @keyword.import
+[
+  (missing_import)
+  "using"
+] @keyword.import
 
 (local_import) @string.special.path
 
@@ -65,11 +68,11 @@
 [
   "let"
   "in"
-  "assert"
 ] @keyword
 
+"assert" @keyword.debug
+
 [
-  "using"
   "as"
   "with"
 ] @keyword.operator
@@ -174,7 +177,10 @@
 ] @string
 
 (interpolation
-  "}" @string)
+  [
+    "${"
+    "}"
+  ] @punctuation.special)
 
 [
   (double_quote_escaped)

@@ -1,48 +1,42 @@
-(struct_field
-  key: (_) @keyword)
-
-(tag_name) @function
-
-[
-  "unknown"
-  "any"
-  "struct"
-  "root"
-  "enum"
-  "null"
-] @keyword
-
-(string) @string
-
-(number) @number
-
-[
-  "true"
-  "false"
-] @boolean
-
 (identifier) @type
 
-"?" @type
+[
+  "struct"
+  "union"
+] @keyword.type
+
+"$" @variable.builtin
+
+(struct_field
+  key: (_) @variable.member)
+
+(union_field
+  key: (_) @variable.member)
 
 [
+  "?"
+  "[]"
+  "{:}"
+] @type
+
+[
+  "any"
   "bool"
   "bytes"
   "int"
   "float"
-] @constant.builtin
+] @type.builtin
 
-(doc_comment) @comment.documentation
+(doc_comment) @comment.documentation @spell
+
+"=" @operator
 
 [
   ","
   ":"
-  "|"
 ] @punctuation.delimiter
 
 [
-  "["
-  "]"
   "{"
   "}"
 ] @punctuation.bracket

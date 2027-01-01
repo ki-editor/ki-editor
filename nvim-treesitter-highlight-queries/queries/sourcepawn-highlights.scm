@@ -2,7 +2,7 @@
 
 ; Assume all-caps names are constants
 ((identifier) @constant
-  (#lua-match? @constant "^[A-Z][A-Z0-9_]+$"))
+  (#lua-match? @constant "^_*[A-Z][A-Z%d_]+$"))
 
 ; Function definitions/declarations
 (function_definition
@@ -30,6 +30,7 @@
 [
   (builtin_type)
   (any_type)
+  "void"
 ] @type.builtin
 
 (type
@@ -154,10 +155,7 @@
 
 (function_declaration_kind) @keyword.function
 
-[
-  "new"
-  "delete"
-] @keyword.operator
+"delete" @keyword.operator
 
 [
   "."
@@ -281,11 +279,12 @@
   "methodmap"
   "new"
   "property"
-  "public"
   "set"
   "typeset"
-  "void"
 ] @keyword
+
+(new_expression
+  "new" @keyword.operator)
 
 [
   "enum"
@@ -300,4 +299,5 @@
   "static"
   "stock"
   "forward"
+  "public"
 ] @keyword.modifier

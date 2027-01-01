@@ -61,6 +61,7 @@
   "%else"
   "%endif"
   "%argsof"
+  "%typeof"
   "%include"
 ] @keyword.directive
 
@@ -88,7 +89,8 @@
 
 (method) @function.method
 
-(method_app) @function.method.call
+(method_app
+  name: (var) @function.method.call)
 
 (string) @string
 

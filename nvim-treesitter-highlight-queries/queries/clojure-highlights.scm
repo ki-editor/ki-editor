@@ -79,27 +79,20 @@
 ((sym_lit) @variable.builtin
   (#lua-match? @variable.builtin "^%%%d*$"))
 
-((sym_lit) @variable.builtin
-  (#eq? @variable.builtin "%&"))
-
-; Constructor
-((sym_lit) @constructor
-  (#lua-match? @constructor "^-%>[^>].*"))
-
-; Builtin dynamic variables
+; Builtin dynamic and repl variables
 ((sym_lit) @variable.builtin
   (#any-of? @variable.builtin
-    "*agent*" "*allow-unresolved-vars*" "*assert*" "*clojure-version*" "*command-line-args*"
+    "%&" "*agent*" "*allow-unresolved-vars*" "*assert*" "*clojure-version*" "*command-line-args*"
     "*compile-files*" "*compile-path*" "*compiler-options*" "*data-readers*"
     "*default-data-reader-fn*" "*err*" "*file*" "*flush-on-newline*" "*fn-loader*" "*in*"
     "*math-context*" "*ns*" "*out*" "*print-dup*" "*print-length*" "*print-level*" "*print-meta*"
     "*print-namespace-maps*" "*print-readably*" "*read-eval*" "*reader-resolver*" "*source-path*"
     "*suppress-read*" "*unchecked-math*" "*use-context-classloader*" "*verbose-defrecords*"
-    "*warn-on-reflection*"))
+    "*warn-on-reflection*" "*1" "*2" "*3" "*e"))
 
-; Builtin repl variables
-((sym_lit) @variable.builtin
-  (#any-of? @variable.builtin "*1" "*2" "*3" "*e"))
+; Constructor
+((sym_lit) @constructor
+  (#lua-match? @constructor "^-%>[^>].*"))
 
 ; Types
 (sym_lit
@@ -147,10 +140,7 @@
 ((sym_lit) @keyword
   (#any-of? @keyword
     "def" "defonce" "defrecord" "defmacro" "definline" "definterface" "defmulti" "defmethod"
-    "defstruct" "defprotocol" "deftype"))
-
-((sym_lit) @keyword
-  (#eq? @keyword "declare"))
+    "defstruct" "defprotocol" "deftype" "declare"))
 
 ((sym_name) @keyword.coroutine
   (#any-of? @keyword.coroutine
@@ -167,13 +157,9 @@
 
 ; Conditionals
 ((sym_lit) @keyword.conditional
-  (#any-of? @keyword.conditional "case" "cond" "cond->" "cond->>" "condp"))
-
-((sym_lit) @keyword.conditional
-  (#any-of? @keyword.conditional "if" "if-let" "if-not" "if-some"))
-
-((sym_lit) @keyword.conditional
-  (#any-of? @keyword.conditional "when" "when-first" "when-let" "when-not" "when-some"))
+  (#any-of? @keyword.conditional
+    "case" "cond" "cond->" "cond->>" "condp" "if" "if-let" "if-not" "if-some" "when" "when-first"
+    "when-let" "when-not" "when-some"))
 
 ; Repeats
 ((sym_lit) @keyword.repeat
@@ -192,11 +178,11 @@
 ((sym_lit
   name: (sym_name) @function.macro)
   (#any-of? @function.macro
-    "." ".." "->" "->>" "amap" "areduce" "as->" "assert" "binding" "bound-fn" "delay" "do" "dosync"
-    "doto" "extend-protocol" "extend-type" "gen-class" "gen-interface" "io!" "lazy-cat" "lazy-seq"
-    "let" "letfn" "locking" "memfn" "monitor-enter" "monitor-exit" "proxy" "proxy-super" "pvalues"
-    "refer-clojure" "reify" "set!" "some->" "some->>" "time" "unquote" "unquote-splicing" "var"
-    "vswap!" "with-bindings" "with-in-str" "with-loading-context" "with-local-vars" "with-open"
+    "." ".." "->" "->>" "amap" "areduce" "as->" "binding" "bound-fn" "delay" "dosync" "doto"
+    "extend-protocol" "extend-type" "gen-class" "gen-interface" "io!" "lazy-cat" "lazy-seq" "letfn"
+    "locking" "memfn" "monitor-enter" "monitor-exit" "proxy" "proxy-super" "pvalues" "refer-clojure"
+    "reify" "set!" "some->" "some->>" "time" "unquote" "unquote-splicing" "var" "vswap!"
+    "with-bindings" "with-in-str" "with-loading-context" "with-local-vars" "with-open"
     "with-out-str" "with-precision" "with-redefs"))
 
 ; All builtin functions
@@ -345,3 +331,12 @@
   (#eq? @_include "ns")
   .
   (sym_lit) @module)
+
+; Special forms
+((sym_lit
+  name: (sym_name) @keyword)
+  (#any-of? @keyword "let" "do"))
+
+((sym_lit
+  name: (sym_name) @keyword.debug)
+  (#eq? @keyword.debug "assert"))

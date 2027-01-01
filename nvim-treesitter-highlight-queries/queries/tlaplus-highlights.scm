@@ -70,7 +70,6 @@
 [
   (pcal_algorithm_start)
   "algorithm"
-  "assert"
   "begin"
   "call"
   "define"
@@ -79,14 +78,18 @@
   "goto"
   "macro"
   "or"
-  "procedure"
   "process"
   (pcal_skip)
   "variable"
   "variables"
   "when"
   "with"
+  (pcal_end_with)
 ] @keyword
+
+"assert" @keyword.debug
+
+"procedure" @keyword.function
 
 "await" @keyword.coroutine
 
@@ -110,8 +113,6 @@
   "while"
   "do"
   (pcal_end_while)
-  "with"
-  (pcal_end_with)
 ] @keyword.repeat
 
 (pcal_return) @keyword.return
@@ -147,7 +148,7 @@
 (octal_number
   (value) @number)
 
-(real_number) @number
+(real_number) @number.float
 
 (real_number_set) @type
 

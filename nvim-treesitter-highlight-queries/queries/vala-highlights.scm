@@ -14,12 +14,12 @@
 ; highlight constants
 ((member_access_expression
   (identifier) @constant)
-  (#lua-match? @constant "^[%u][%u%d_]*$"))
+  (#lua-match? @constant "^_*[A-Z][A-Z%d_]+$"))
 
 ((member_access_expression
   (member_access_expression) @keyword.import
   (identifier) @constant)
-  (#lua-match? @constant "^[%u][%u%d_]*$"))
+  (#lua-match? @constant "^_*[A-Z][A-Z%d_]+$"))
 
 ; highlight types and probable types
 (type
@@ -30,7 +30,7 @@
 ((member_access_expression
   .
   (identifier) @type)
-  (#match? @type "^[A-Z][A-Za-z_0-9]{2,}$"))
+  (#lua-match? @type "^%u[%w_][%w_]+$"))
 
 ; highlight creation methods in object creation expressions
 ((object_creation_expression
@@ -112,7 +112,12 @@
 ((method_call_expression
   (member_access_expression
     (identifier) @function.macro))
-  (#match? @function.macro "^assert[A-Za-z_0-9]*|error|info|debug|print|warning|warning_once$"))
+  (#lua-match? @function.macro "^assert[%w_]*$"))
+
+((method_call_expression
+  (member_access_expression
+    (identifier) @function.macro))
+  (#any-of? @function.macro "error" "info" "debug" "print" "warning" "warning_once"))
 
 (lambda_expression
   (identifier) @variable.parameter)
@@ -173,23 +178,21 @@
 (endif_directive) @keyword
 
 [
-  "abstract"
   "construct"
-  "continue"
   "default"
   "errordomain"
   "get"
-  "inline"
   "new"
   "out"
-  "override"
   "partial"
   "ref"
   "set"
   "signal"
-  "virtual"
   "with"
 ] @keyword
+
+(switch_section
+  "default" @keyword.conditional)
 
 [
   "enum"
@@ -212,6 +215,10 @@
   "owned"
   "weak"
   "unowned"
+  "abstract"
+  "inline"
+  "override"
+  "virtual"
 ] @keyword.modifier
 
 [
@@ -220,11 +227,6 @@
   "if"
   "switch"
 ] @keyword.conditional
-
-; specially highlight break statements in switch sections
-(switch_section
-  (break_statement
-    "break" @keyword.conditional))
 
 [
   "extern"
@@ -312,9 +314,6 @@
   "<<="
   ">>"
   ">>="
-  "."
-  "?."
-  "->"
   "!"
   "!="
   "~"
@@ -327,12 +326,15 @@
   ">="
   "||"
   "&&"
-  "=>"
 ] @operator
 
 [
   ","
   ";"
+  "->"
+  "=>"
+  "."
+  "?."
 ] @punctuation.delimiter
 
 [

@@ -1,10 +1,11 @@
 [
   "!instanceof"
-  "assert"
   "extends"
   "instanceof"
   "package"
 ] @keyword
+
+"assert" @keyword.debug
 
 "class" @keyword.type
 
@@ -96,6 +97,7 @@
   ":"
   ","
   "."
+  "?."
 ] @punctuation.delimiter
 
 (number_literal) @number
@@ -103,7 +105,7 @@
 (identifier) @variable
 
 ((identifier) @constant
-  (#match? @constant "^[A-Z][A-Z_]+"))
+  (#lua-match? @constant "^_*[A-Z][A-Z%d_]+$"))
 
 [
   "%"
@@ -137,7 +139,6 @@
   "?:"
   ".&"
   ".@"
-  "?."
   "*."
   "*:"
   "++"
@@ -241,12 +242,12 @@
 (function_declaration
   function: (identifier) @function)
 
-(annotation) @function.macro
+(annotation) @attribute
 
 (annotation
-  (identifier) @function.macro)
+  (identifier) @attribute)
 
-"@interface" @function.macro
+"@interface" @keyword
 
 (groovy_doc) @comment.documentation @spell
 

@@ -68,7 +68,6 @@
   "-"
   "--"
   "-="
-  "->"
   "."
   ".="
   "/"
@@ -98,6 +97,7 @@
 [
   ","
   (null_statement)
+  "->"
 ] @punctuation.delimiter
 
 [
@@ -112,17 +112,21 @@
 ] @punctuation.bracket
 
 [
-  "delete"
   "limit"
-  "next"
   "probe"
 ] @keyword
 
 "function" @keyword.function
 
-"in" @keyword.operator
+[
+  "in"
+  "delete"
+] @keyword.operator
 
-"return" @keyword.return
+[
+  "return"
+  "next"
+] @keyword.return
 
 [
   "if"
@@ -155,4 +159,4 @@
 
 "private" @keyword.modifier
 
-"global" @keyword.modifier
+"global" @keyword

@@ -24,16 +24,16 @@
   name: (identifier) @variable.parameter)
 
 ((identifier) @constant
-  (#lua-match? @constant "^[A-Z_][A-Z%d_]+$"))
+  (#lua-match? @constant "^_*[A-Z][A-Z%d_]+$"))
 
 ; Preprocessor directives
 [
-  (include)
-  (define)
-  (ifdef)
-  (ifndef)
-  (else)
-  (endif)
+  (preproc_include)
+  (preproc_define)
+  (preproc_ifdef)
+  (preproc_ifndef)
+  (preproc_else)
+  (preproc_endif)
 ] @keyword.directive
 
 (preproc_const) @constant.macro
@@ -147,7 +147,7 @@
   (formal_parameter_modifier)
 ] @keyword.modifier
 
-"ref" @type
+"ref" @keyword.modifier
 
 (decl_class
   typename: (identifier) @type)

@@ -19,6 +19,7 @@
 ([
   (comment)
   (directive)
+  (sexp_comment)
 ] @comment
   (#set! priority 105))
 
@@ -29,9 +30,15 @@
   ")"
   "["
   "]"
-  "{"
-  "}"
+  "#u8("
 ] @punctuation.bracket
+
+(dot) @punctuation.delimiter
+
+[
+  (datum_label_id)
+  (datum_reference)
+] @label
 
 ; variables
 (symbol) @variable
@@ -73,6 +80,8 @@
   (#any-of? @operator "+" "-" "*" "/" "=" "<=" ">=" "<" ">"))
 
 ; keyword
+(keyword) @keyword
+
 ((symbol) @keyword
   (#any-of? @keyword
     "define" "lambda" "λ" "begin" "do" "define-syntax" "and" "or" "if" "cond" "case" "when"
@@ -87,6 +96,10 @@
 ; quote
 (quote
   "'"
+  (symbol)) @string.special.symbol
+
+(syntax_quote
+  "#'"
   (symbol)) @string.special.symbol
 
 (list

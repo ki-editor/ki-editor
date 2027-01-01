@@ -3,15 +3,15 @@
 ; Variables
 (identifier) @variable
 
-; Reset highlighting in f-string interpolations
-(interpolation) @none @nospell
+; Do not spell-check f-string interpolations
+(interpolation) @nospell
 
 ; Identifier naming conventions
 ((identifier) @type
   (#lua-match? @type "^[A-Z].*[a-z]"))
 
 ((identifier) @constant
-  (#lua-match? @constant "^[A-Z][A-Z_0-9]*$"))
+  (#lua-match? @constant "^_*[A-Z][A-Z%d_]+$"))
 
 ((identifier) @constant.builtin
   (#lua-match? @constant.builtin "^__[a-zA-Z0-9_]*__$"))
@@ -122,7 +122,6 @@
   "|"
   "|="
   "~"
-  "->"
 ] @operator
 
 ; Keywords
@@ -143,7 +142,6 @@
 ] @keyword.function
 
 [
-  "assert"
   "exec"
   "global"
   "nonlocal"
@@ -152,6 +150,8 @@
   "with"
   "as"
 ] @keyword
+
+"assert" @keyword.debug
 
 [
   "type"
@@ -261,6 +261,7 @@
   ":"
   ";"
   (ellipsis)
+  "->"
 ] @punctuation.delimiter
 
 ((identifier) @type.builtin
@@ -339,10 +340,7 @@
     (identifier) @variable.parameter))
 
 ((identifier) @variable.builtin
-  (#eq? @variable.builtin "self"))
-
-((identifier) @variable.builtin
-  (#eq? @variable.builtin "cls"))
+  (#any-of? @variable.builtin "self" "cls"))
 
 ; After @type.builtin bacause builtins (such as `type`) are valid as attribute name
 ((attribute

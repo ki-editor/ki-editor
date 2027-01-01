@@ -14,9 +14,11 @@
 [
   ";"
   ";;"
-  ";&"
-  ";;&"
+  (case_fallthrough)
+  (case_test_next)
   "&"
+  "&!"
+  "&|"
 ] @punctuation.delimiter
 
 [
@@ -38,6 +40,14 @@
   "<&"
   ">&"
   ">|"
+  "<>"
+  ">!"
+  ">>|"
+  ">>!"
+  "&>|"
+  "&>!"
+  "&>>|"
+  "&>>!"
   "<&-"
   ">&-"
   "<<-"
@@ -74,6 +84,8 @@
   "then"
   "else"
   "elif"
+  "} else"
+  "} elif"
   "fi"
   "case"
   "in"
@@ -82,18 +94,25 @@
 
 [
   "for"
+  "foreach"
+  "end"
   "do"
   "done"
   "select"
   "until"
   "while"
+  "repeat"
 ] @keyword.repeat
+
+"always" @keyword.exception
 
 [
   "declare"
   "typeset"
   "readonly"
   "local"
+  "integer"
+  "float"
   "unset"
   "unsetenv"
 ] @keyword
@@ -222,6 +241,15 @@
 
 (expansion_modifier) @attribute.builtin
 
+(expansion_default
+  [
+    ":-"
+    ":="
+    ":+"
+    ":?"
+    "::="
+  ] @punctuation.special)
+
 (simple_variable_name) @variable
 
 (glob_pattern) @string.regexp
@@ -229,7 +257,7 @@
 (variable_name) @variable
 
 ((variable_name) @constant
-  (#lua-match? @constant "^[A-Z][A-Z_0-9]*$"))
+  (#lua-match? @constant "^_*[A-Z][A-Z%d_]+$"))
 
 ((variable_name) @variable.builtin
   (#any-of? @variable.builtin
@@ -253,13 +281,13 @@
     "CURRENT" "IPREFIX" "ISUFFIX" "compstate"
     ; https://zsh.sourceforge.io/Doc/Release/Parameters.html#Parameters-Used-By-The-Shell
     "ARGV0" "BAUD" "COLUMNS" "CORRECT_IGNORE" "CORRECT_IGNORE_FILE" "DIRSTACKSIZE" "EDITOR" "ENV"
-    "FCEDIT" "FIGNORE" "FPATH" "HISTCHARS" "HISTFILE" "HISTSIZE" "KEYBOARD_HACK" "KEYTIMEOUT" "LANG"
-    "LC_ALL" "LC_COLLATE" "LC_CTYPE" "LC_MESSAGES" "LC_NUMERIC" "LC_TIME" "LINES" "LISTMAX"
-    "LOGCHECK" "MAILCHECK" "MANPATH" "MODULE_PATH" "NULLCMD" "POSTEDIT" "PROMPT" "PROMPT2" "PROMPT3"
-    "PROMPT4" "PROMPTCHARS" "PS3" "PS4" "PSVAR" "READNULLCMD" "RPROMPT" "RPROMPT2" "RPS1" "RPS2"
-    "SAVEHIST" "SHELL" "SPROMPT" "STTY" "TERM" "TIMEFMT" "TMOUT" "TMPPREFIX" "VISUAL" "WATCH"
-    "WATCHFMT" "WORDCHARS" "ZBEEP" "ZDOTDIR" "ZLE_LINE_ABORTED" "ZLE_REMOVE_SUFFIX_CHARS"
-    "ZLE_RPROMPT_INDENT" "ZLE_SPACE_SUFFIX_CHARS"
+    "FCEDIT" "FIGNORE" "FPATH" "HISTCHARS" "HISTFILE" "HISTORY_IGNORE" "HISTSIZE" "KEYBOARD_HACK"
+    "KEYTIMEOUT" "LANG" "LC_ALL" "LC_COLLATE" "LC_CTYPE" "LC_MESSAGES" "LC_NUMERIC" "LC_TIME"
+    "LINES" "LISTMAX" "LOGCHECK" "MAILCHECK" "MANPATH" "MODULE_PATH" "NULLCMD" "POSTEDIT" "PROMPT"
+    "PROMPT2" "PROMPT3" "PROMPT4" "PROMPTCHARS" "PS3" "PS4" "PSVAR" "READNULLCMD" "RPROMPT"
+    "RPROMPT2" "RPS1" "RPS2" "SAVEHIST" "SHELL" "SPROMPT" "STTY" "TERM" "TIMEFMT" "TMOUT"
+    "TMPPREFIX" "VISUAL" "WATCH" "WATCHFMT" "WORDCHARS" "ZBEEP" "ZDOTDIR" "ZLE_LINE_ABORTED"
+    "ZLE_REMOVE_SUFFIX_CHARS" "ZLE_RPROMPT_INDENT" "ZLE_SPACE_SUFFIX_CHARS"
     ; Array/lowercase tied parameters - https://zsh.sourceforge.io/Doc/Release/Variables-Index.html
     "argv" "cdpath" "dirstack" "fignore" "fpath" "funcfiletrace" "funcsourcetrace" "funcstack"
     "functrace" "histchars" "killring" "mailpath" "manpath" "match" "mbegin" "mend" "module_path"
@@ -288,13 +316,13 @@
     "CURRENT" "IPREFIX" "ISUFFIX" "compstate"
     ; https://zsh.sourceforge.io/Doc/Release/Parameters.html#Parameters-Used-By-The-Shell
     "ARGV0" "BAUD" "COLUMNS" "CORRECT_IGNORE" "CORRECT_IGNORE_FILE" "DIRSTACKSIZE" "EDITOR" "ENV"
-    "FCEDIT" "FIGNORE" "FPATH" "HISTCHARS" "HISTFILE" "HISTSIZE" "KEYBOARD_HACK" "KEYTIMEOUT" "LANG"
-    "LC_ALL" "LC_COLLATE" "LC_CTYPE" "LC_MESSAGES" "LC_NUMERIC" "LC_TIME" "LINES" "LISTMAX"
-    "LOGCHECK" "MAILCHECK" "MANPATH" "MODULE_PATH" "NULLCMD" "POSTEDIT" "PROMPT" "PROMPT2" "PROMPT3"
-    "PROMPT4" "PROMPTCHARS" "PS3" "PS4" "PSVAR" "READNULLCMD" "RPROMPT" "RPROMPT2" "RPS1" "RPS2"
-    "SAVEHIST" "SHELL" "SPROMPT" "STTY" "TERM" "TIMEFMT" "TMOUT" "TMPPREFIX" "VISUAL" "WATCH"
-    "WATCHFMT" "WORDCHARS" "ZBEEP" "ZDOTDIR" "ZLE_LINE_ABORTED" "ZLE_REMOVE_SUFFIX_CHARS"
-    "ZLE_RPROMPT_INDENT" "ZLE_SPACE_SUFFIX_CHARS"
+    "FCEDIT" "FIGNORE" "FPATH" "HISTCHARS" "HISTFILE" "HISTORY_IGNORE" "HISTSIZE" "KEYBOARD_HACK"
+    "KEYTIMEOUT" "LANG" "LC_ALL" "LC_COLLATE" "LC_CTYPE" "LC_MESSAGES" "LC_NUMERIC" "LC_TIME"
+    "LINES" "LISTMAX" "LOGCHECK" "MAILCHECK" "MANPATH" "MODULE_PATH" "NULLCMD" "POSTEDIT" "PROMPT"
+    "PROMPT2" "PROMPT3" "PROMPT4" "PROMPTCHARS" "PS3" "PS4" "PSVAR" "READNULLCMD" "RPROMPT"
+    "RPROMPT2" "RPS1" "RPS2" "SAVEHIST" "SHELL" "SPROMPT" "STTY" "TERM" "TIMEFMT" "TMOUT"
+    "TMPPREFIX" "VISUAL" "WATCH" "WATCHFMT" "WORDCHARS" "ZBEEP" "ZDOTDIR" "ZLE_LINE_ABORTED"
+    "ZLE_REMOVE_SUFFIX_CHARS" "ZLE_RPROMPT_INDENT" "ZLE_SPACE_SUFFIX_CHARS"
     ; Array/lowercase tied parameters - https://zsh.sourceforge.io/Doc/Release/Variables-Index.html
     "argv" "cdpath" "dirstack" "fignore" "fpath" "funcfiletrace" "funcsourcetrace" "funcstack"
     "functrace" "histchars" "killring" "mailpath" "manpath" "match" "mbegin" "mend" "module_path"

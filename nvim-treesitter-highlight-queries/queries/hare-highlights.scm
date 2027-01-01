@@ -17,7 +17,7 @@
 
 ; Constants
 ((identifier) @constant
-  (#lua-match? @constant "^[A-Z_]+$"))
+  (#lua-match? @constant "^_*[A-Z][A-Z%d_]+$"))
 
 ; Includes
 [
@@ -45,6 +45,7 @@
 [
   "def"
   "let"
+  "defer"
 ] @keyword
 
 [
@@ -57,7 +58,6 @@
 "fn" @keyword.function
 
 [
-  "defer"
   "yield"
   "return"
 ] @keyword.return
@@ -80,6 +80,13 @@
   "static"
   "nullable"
 ] @keyword.modifier
+
+[
+  (global_declaration
+    "const" @keyword)
+  (const_declaration
+    "const" @keyword)
+]
 
 ; Attributes
 [
@@ -155,13 +162,15 @@
   (identifier) @variable.member)
 
 ; Repeats
-"for" @keyword.repeat
+[
+  "for"
+  "break"
+] @keyword.repeat
 
 ; Conditionals
 [
   "if"
   "else"
-  "break"
   "switch"
   "match"
   "case"
@@ -226,8 +235,9 @@
 [
   ".."
   "..."
-  "_"
 ] @punctuation.special
+
+"_" @character.special
 
 (pointer_type
   "*" @punctuation.special)

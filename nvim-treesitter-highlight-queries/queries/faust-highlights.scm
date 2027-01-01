@@ -1,13 +1,15 @@
 ; Identifiers
 (identifier) @variable
 
-[
-  "process"
-  "effect"
-] @variable.builtin
+((identifier) @variable.builtin
+  (#any-of? @variable.builtin "process" "effect"))
 
 (parameters
-  (identifier)) @variable.parameter
+  (identifier) @variable.parameter)
+
+(function_definition
+  (arguments
+    (identifier) @variable.parameter))
 
 (access
   definition: (identifier) @variable.member)
@@ -19,9 +21,6 @@
   function_name: (identifier) @variable.member)
 
 ; Literals
-(_
-  filename: (string)) @string.special.path
-
 (documentation) @string.documentation @spell
 
 [
@@ -29,9 +28,18 @@
   (fstring)
 ] @string
 
+(_
+  filename: (string) @string.special.path)
+
 (int) @number
 
 (real) @number.float
+
+(unary_number
+  (int)) @number
+
+(unary_number
+  (real)) @number.float
 
 ; Types
 (_
@@ -139,8 +147,6 @@
   (delay)
   (one_sample_delay)
   "="
-  "=>"
-  "->"
 ] @operator
 
 (recursive
@@ -153,7 +159,10 @@
   "<:" @operator)
 
 (merge
-  ":>" @operator)
+  [
+    ":>"
+    "+>"
+  ] @operator)
 
 (parallel
   "," @operator)
@@ -175,12 +184,16 @@
   (mem)
   "declare"
   "with"
+  "letrec"
+  "where"
   "environment"
-  "case"
+  "waveform"
   "ffunction"
   "fconstant"
   "fvariable"
 ] @keyword
+
+"case" @keyword.conditional
 
 (xor) @keyword.operator
 
@@ -189,6 +202,8 @@
   ","
   ";"
   "."
+  "=>"
+  "->"
 ] @punctuation.delimiter
 
 [
@@ -204,6 +219,13 @@
 (comment) @comment @spell
 
 ; Tags
+(documentation
+  [
+    "<mdoc>"
+    "</mdoc>"
+  ] @tag)
+
+; Tags
 [
   "<mdoc>"
   "</mdoc>"
@@ -214,6 +236,6 @@
   "<diagram>"
   "</diagram>"
   "<listing"
-  "<notice"
   "/>"
+  (doc_notice)
 ] @tag

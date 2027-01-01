@@ -1,11 +1,11 @@
 ; Keywords
 [
   "clone"
-  "delete"
   "extends"
   "rawcall"
   "resume"
   "var"
+  "const"
 ] @keyword
 
 [
@@ -19,6 +19,7 @@
   "in"
   "instanceof"
   "typeof"
+  "delete"
 ] @keyword.operator
 
 [
@@ -38,7 +39,6 @@
   "switch"
   "case"
   "default"
-  "break"
 ] @keyword.conditional
 
 ; Repeats
@@ -48,6 +48,7 @@
   "do"
   "while"
   "continue"
+  "break"
 ] @keyword.repeat
 
 ; Exceptions
@@ -61,10 +62,7 @@
 "local" @keyword.modifier
 
 ; Qualifiers
-[
-  "static"
-  "const"
-] @keyword.modifier
+"static" @keyword.modifier
 
 ; Variables
 [
@@ -217,7 +215,7 @@
   (identifier) @constant)
 
 ((identifier) @constant
-  (#lua-match? @constant "^_*[A-Z][A-Z%d_]*$"))
+  (#lua-match? @constant "^_*[A-Z][A-Z%d_]+$"))
 
 ; Operators
 [

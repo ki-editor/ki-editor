@@ -15,8 +15,9 @@
   "protocol"
   "reserved"
   "strict"
-  "using"
 ] @keyword
+
+"using" @keyword.import
 
 [
   "enum"
@@ -39,8 +40,9 @@
   "="
   "|"
   "&"
-  "->"
 ] @operator
+
+"->" @punctuation.delimiter
 
 (attribute
   "@" @attribute
@@ -55,7 +57,7 @@
   (false)
 ] @boolean
 
-(comment) @comment
+(comment) @comment @spell
 
 [
   "("

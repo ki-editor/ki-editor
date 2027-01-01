@@ -10,9 +10,9 @@
 
 [
   ","
-  "->"
   "."
   ":"
+  "->"
 ] @punctuation.delimiter
 
 [
@@ -55,7 +55,7 @@
   "for"
   "impl"
   "in"
-  "inline"
+  "noinline"
   "let"
   "move"
   "mut"
@@ -87,6 +87,7 @@
   "extern"
   (modifier)
   (visibility)
+  "inline"
 ] @keyword.modifier
 
 [
@@ -136,7 +137,7 @@
 
 (interpolation
   "${" @punctuation.special
-  "}" @punctuation.special) @none
+  "}" @punctuation.special)
 
 (constant) @constant
 
@@ -204,3 +205,6 @@
   ] @function)
 
 (field) @variable.member
+
+(not
+  "!" @operator)

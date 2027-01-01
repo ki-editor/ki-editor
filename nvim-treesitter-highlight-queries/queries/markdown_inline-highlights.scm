@@ -10,10 +10,15 @@
 (shortcut_link
   (link_text) @nospell)
 
-[
-  (backslash_escape)
-  (hard_line_break)
-] @string.escape
+; Conceal backslash in backslash escapes
+((backslash_escape) @conceal
+  (#offset! @conceal 0 0 0 -1)
+  (#set! conceal ""))
+
+; Conceal backslash in hard line breaks
+((hard_line_break
+  "\\" @conceal)
+  (#set! conceal ""))
 
 ; Conceal codeblock and text style markers
 ([
@@ -99,7 +104,7 @@
 
 ; Replace common HTML entities.
 ((entity_reference) @character.special
-  (#eq? @character.special "&nbsp;")
+  (#any-of? @character.special "&nbsp;" "&ensp;" "&emsp;")
   (#set! conceal " "))
 
 ((entity_reference) @character.special
@@ -117,7 +122,3 @@
 ((entity_reference) @character.special
   (#eq? @character.special "&quot;")
   (#set! conceal "\""))
-
-((entity_reference) @character.special
-  (#any-of? @character.special "&ensp;" "&emsp;")
-  (#set! conceal " "))

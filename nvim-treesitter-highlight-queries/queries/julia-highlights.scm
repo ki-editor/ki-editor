@@ -73,6 +73,16 @@
 (unary_typed_expression
   (identifier) @type .)
 
+(typed_expression
+  (where_expression
+    .
+    (identifier) @type))
+
+(unary_typed_expression
+  (where_expression
+    .
+    (identifier) @type))
+
 (where_expression
   [
     (curly_expression
@@ -112,6 +122,7 @@
 [
   "global"
   "local"
+  "const"
 ] @keyword
 
 (compound_statement
@@ -189,10 +200,7 @@
   (continue_statement)
 ] @keyword.repeat
 
-[
-  "const"
-  "mutable"
-] @keyword.modifier
+"mutable" @keyword.modifier
 
 (function_definition
   [
@@ -271,7 +279,7 @@
   ":" @operator)
 
 (arrow_function_expression
-  "->" @operator)
+  "->" @punctuation.delimiter)
 
 [
   "."
@@ -358,6 +366,7 @@
     (function_definition)
     (macro_definition)
     (module_definition)
+    (open_tuple)
     (struct_definition)
   ])
 
@@ -367,6 +376,7 @@
   [
     (identifier)
     (call_expression)
+    (unary_expression)
   ])
 
 [

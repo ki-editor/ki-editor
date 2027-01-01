@@ -25,7 +25,7 @@
   (field_identifier) @variable.member)
 
 (field_initializer
-  (field_identifier) @property)
+  (field_identifier) @variable.member)
 
 (function_declarator
   declarator: (field_identifier) @function.method)
@@ -204,11 +204,16 @@
   "decltype"
   "explicit"
   "friend"
-  "override"
   "using"
   "requires"
   "constexpr"
 ] @keyword
+
+(using_declaration
+  "using" @keyword.import)
+
+(alias_declaration
+  "using" @keyword.type)
 
 [
   "class"
@@ -216,6 +221,7 @@
   "template"
   "typename"
   "concept"
+  "interface"
 ] @keyword.type
 
 [
@@ -230,6 +236,7 @@
   "protected"
   "final"
   "virtual"
+  "override"
 ] @keyword.modifier
 
 [
@@ -311,7 +318,6 @@
 ] @type.builtin
 
 [
-  "interface"
   "extension"
   "property"
   "associatedtype"

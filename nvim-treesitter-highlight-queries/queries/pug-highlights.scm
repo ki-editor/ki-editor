@@ -21,8 +21,6 @@
 
 (doctype) @keyword.directive
 
-(content) @none
-
 (tag
   (attributes
     (attribute
@@ -33,7 +31,13 @@
   (attributes
     (attribute
       (attribute_name) @keyword)))
-  (#match? @keyword "^(:|v-bind|v-|\\@)"))
+  (#lua-match? @keyword "^[:@]"))
+
+((tag
+  (attributes
+    (attribute
+      (attribute_name) @keyword)))
+  (#lua-match? @keyword "^v%-"))
 
 (quoted_attribute_value) @string
 

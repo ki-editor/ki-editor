@@ -1,17 +1,11 @@
 ; Identifiers
 (simple_identifier) @variable
 
-; `it` keyword inside lambdas
-; FIXME: This will highlight the keyword outside of lambdas since tree-sitter
-;        does not allow us to check for arbitrary nestation
-((simple_identifier) @variable.builtin
-  (#eq? @variable.builtin "it"))
-
-; `field` keyword inside property getter/setter
-; FIXME: This will highlight the keyword outside of getters and setters
+; `it` keyword inside lambdas, `field` keyword inside property getter/setter
+; FIXME: This will highlight the keywords outside of lambdas, getters, and setters
 ;        since tree-sitter does not allow us to check for arbitrary nestation
 ((simple_identifier) @variable.builtin
-  (#eq? @variable.builtin "field"))
+  (#any-of? @variable.builtin "it" "field"))
 
 [
   "this"
@@ -39,12 +33,12 @@
 
 ; SCREAMING CASE identifiers are assumed to be constants
 ((simple_identifier) @constant
-  (#lua-match? @constant "^[A-Z][A-Z0-9_]*$"))
+  (#lua-match? @constant "^_*[A-Z][A-Z%d_]+$"))
 
 (_
   (navigation_suffix
     (simple_identifier) @constant
-    (#lua-match? @constant "^[A-Z][A-Z0-9_]*$")))
+    (#lua-match? @constant "^_*[A-Z][A-Z%d_]+$")))
 
 (enum_entry
   (simple_identifier) @constant)
@@ -176,11 +170,9 @@
   (unsigned_literal)
 ] @number
 
-[
-  (null_literal)
-  ; should be highlighted the same as booleans
-  (boolean_literal)
-] @boolean
+(boolean_literal) @boolean
+
+(null_literal) @constant.builtin
 
 (character_literal) @character
 
@@ -315,6 +307,13 @@
 
 ; Operators & Punctuation
 [
+  "is"
+  "in"
+  "as"
+  "as?"
+] @keyword.operator
+
+[
   "!"
   "!="
   "!=="
@@ -339,16 +338,10 @@
   "/="
   "%"
   "%="
-  "?."
   "?:"
   "!!"
-  "is"
-  "in"
-  "as"
-  "as?"
   ".."
   "..<"
-  "->"
 ] @operator
 
 [
@@ -366,6 +359,8 @@
   ";"
   ":"
   "::"
+  "->"
+  "?."
 ] @punctuation.delimiter
 
 (super_expression
@@ -388,10 +383,6 @@
 
 ; NOTE: `interpolated_identifier`s can be highlighted in any way
 (string_literal
-  "$" @punctuation.special
-  (interpolated_identifier) @none @variable)
-
-(string_literal
-  "${" @punctuation.special
-  (interpolated_expression) @none
-  "}" @punctuation.special)
+  (interpolation_expression_start) @punctuation.special
+  (interpolated_expression)
+  (interpolation_expression_end) @punctuation.special)

@@ -7,7 +7,7 @@
 (type_spec
   name: (type_identifier) @type.definition)
 
-(field_identifier) @property
+(field_identifier) @variable.member
 
 (identifier) @variable
 
@@ -95,10 +95,7 @@
 
 ; Keywords
 [
-  "break"
   "const"
-  "continue"
-  "default"
   "defer"
   "goto"
   "range"
@@ -119,7 +116,11 @@
 
 "go" @keyword.coroutine
 
-"for" @keyword.repeat
+[
+  "for"
+  "break"
+  "continue"
+] @keyword.repeat
 
 [
   "import"
@@ -131,6 +132,7 @@
   "case"
   "switch"
   "if"
+  "default"
 ] @keyword.conditional
 
 ; Builtin types
@@ -152,32 +154,28 @@
     "panic" "print" "println" "real" "recover"))
 
 ; Delimiters
-"." @punctuation.delimiter
+[
+  "."
+  ","
+  ":"
+  ";"
+] @punctuation.delimiter
 
-"," @punctuation.delimiter
-
-":" @punctuation.delimiter
-
-";" @punctuation.delimiter
-
-"(" @punctuation.bracket
-
-")" @punctuation.bracket
-
-"{" @punctuation.bracket
-
-"}" @punctuation.bracket
-
-"[" @punctuation.bracket
-
-"]" @punctuation.bracket
+[
+  "("
+  ")"
+  "{"
+  "}"
+  "["
+  "]"
+] @punctuation.bracket
 
 ; Literals
 (interpreted_string_literal) @string
 
 (raw_string_literal) @string
 
-(rune_literal) @string
+(rune_literal) @character
 
 (escape_sequence) @string.escape
 

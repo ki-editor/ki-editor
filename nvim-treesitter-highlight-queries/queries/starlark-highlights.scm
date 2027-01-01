@@ -3,15 +3,12 @@
 ; Variables
 (identifier) @variable
 
-; Reset highlighting in f-string interpolations
-(interpolation) @none
-
 ; Identifier naming conventions
 ((identifier) @type
   (#lua-match? @type "^[A-Z].*[a-z]"))
 
 ((identifier) @constant
-  (#lua-match? @constant "^[A-Z][A-Z_0-9]*$"))
+  (#lua-match? @constant "^_*[A-Z][A-Z%d_]+$"))
 
 ((identifier) @constant.builtin
   (#lua-match? @constant.builtin "^__[a-zA-Z0-9_]*__$"))
@@ -158,10 +155,7 @@
 ] @boolean
 
 ((identifier) @variable.builtin
-  (#eq? @variable.builtin "self"))
-
-((identifier) @variable.builtin
-  (#eq? @variable.builtin "cls"))
+  (#any-of? @variable.builtin "self" "cls"))
 
 (integer) @number
 
@@ -231,7 +225,6 @@
   "|"
   "|="
   "~"
-  "->"
 ] @operator
 
 ; Keywords
@@ -303,6 +296,7 @@
   ":"
   ";"
   (ellipsis)
+  "->"
 ] @punctuation.delimiter
 
 ; Starlark-specific

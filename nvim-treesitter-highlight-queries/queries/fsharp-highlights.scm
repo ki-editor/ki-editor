@@ -3,8 +3,7 @@
   (block_comment)
 ] @comment @spell
 
-((line_comment) @comment.documentation @spell
-  (#lua-match? @comment.documentation "^///"))
+(xml_doc) @comment.documentation @spell
 
 (const
   [
@@ -233,6 +232,7 @@
   ";"
   ":"
   "."
+  "->"
 ] @punctuation.delimiter
 
 [
@@ -242,7 +242,6 @@
   "<"
   "-"
   "~"
-  "->"
   "<-"
   "&"
   "&&"
@@ -292,6 +291,7 @@
   "while"
   "downto"
   "to"
+  "done"
 ] @keyword.repeat
 
 [
@@ -318,6 +318,8 @@
   "use"
   "use!"
   "member"
+  "fun"
+  "function"
 ] @keyword.function
 
 [
@@ -328,6 +330,8 @@
   "and"
   "class"
   "struct"
+  "namespace"
+  "module"
 ] @keyword.type
 
 ((identifier) @keyword.exception
@@ -335,16 +339,12 @@
 
 [
   "as"
-  "assert"
   "begin"
   "end"
-  "done"
   "default"
   "in"
   "do"
   "do!"
-  "fun"
-  "function"
   "get"
   "set"
   "lazy"
@@ -352,10 +352,13 @@
   "of"
   "struct"
   "val"
-  "module"
-  "namespace"
   "with"
 ] @keyword
+
+"assert" @keyword.debug
+
+(prefixed_expression
+  "new" @keyword.operator)
 
 [
   "null"
